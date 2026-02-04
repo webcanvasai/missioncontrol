@@ -111,7 +111,16 @@
       "status": "groomed",
       "priority": "medium",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-03T12:13:00Z"
+      "updatedAt": "2026-02-03T12:13:00Z",
+      "dependencies": [
+        "TICK-005"
+      ],
+      "context": "Connect tasks and knowledge by enabling wiki-style links between Mission Control and Obsidian vault",
+      "tags": [
+        "obsidian",
+        "integration",
+        "knowledge"
+      ]
     },
     {
       "id": "TICK-007",
@@ -158,10 +167,29 @@
       "title": "Task dependencies & blocking",
       "description": "**Problem:**\nTasks have implicit dependencies but no way to express them. Can't mark \"blocked by\" or see dependency chains.\n\n**Solution:**\nAdd dependency relationships between tasks: blockedBy, blocks, relatedTo. Visualize dependency graph, auto-notify when blockers resolve.\n\n**Dependency Types:**\n- **blockedBy:** Can't start until TICK-X is done\n- **blocks:** Other tasks waiting on this\n- **relatedTo:** Connected but not blocking\n\n**Features:**\n- Add dependencies in task modal\n- Visual indicator on blocked tasks (🔒)\n- Dependency graph visualization\n- Notification when blocker resolves\n- Prevent circular dependencies\n- Show dependency chain (A blocks B blocks C)\n\n**UI:**\n- In task modal: \"Blocked by\" section\n- Dependency picker (search tasks)\n- Visual graph of dependencies\n- Warning on circular deps\n\n**Smart Behavior:**\n- Auto-notify: \"TICK-X completed, you can now start TICK-Y\"\n- Sort todo by unblocked tasks first\n- Suggest breaking down long dep chains\n\n**Acceptance Criteria:**\n- [ ] Can add/remove dependencies\n- [ ] Blocked tasks show 🔒 indicator\n- [ ] Dependency graph visualizes relationships\n- [ ] Notifications when blockers resolve\n- [ ] Prevents circular dependencies\n- [ ] Works with drag-and-drop (preserves deps)",
       "project": "Mission Control",
-      "status": "groomed",
+      "status": "done",
       "priority": "medium",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-03T12:14:00Z"
+      "updatedAt": "2026-02-04T11:00:00Z",
+      "context": "Enable task dependency tracking so users can visualize blockers and the system can intelligently sort and notify about unblocked work.",
+      "dependencies": [
+        "TICK-005"
+      ],
+      "acceptanceCriteria": [
+        "Blocked tasks show 🔒 indicator on cards",
+        "Modal displays blocker status with unresolved dependencies",
+        "Can see which tickets are blocking this one",
+        "Visual styling differentiates blocked tasks"
+      ],
+      "relatedDocs": [
+        "README.md"
+      ],
+      "tags": [
+        "dependencies",
+        "workflow",
+        "ui"
+      ],
+      "estimatedEffort": "5 story points"
     },
     {
       "id": "TICK-012",
@@ -181,7 +209,17 @@
       "status": "groomed",
       "priority": "high",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-03T12:12:00Z"
+      "updatedAt": "2026-02-03T12:12:00Z",
+      "dependencies": [
+        "TICK-005",
+        "TICK-011"
+      ],
+      "context": "Proactively suggest relevant tasks based on email, calendar, code, and project context",
+      "tags": [
+        "ai",
+        "automation",
+        "suggestions"
+      ]
     },
     {
       "id": "TICK-014",

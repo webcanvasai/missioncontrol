@@ -114,6 +114,7 @@ export default function KanbanBoard({ tickets, onRefresh, selectedTicketId, onCl
                   <TicketCard 
                     key={ticket.id} 
                     ticket={ticket}
+                    allTickets={tickets}
                     onClick={() => setSelectedTicket(ticket)}
                   />
                 ))
@@ -126,6 +127,7 @@ export default function KanbanBoard({ tickets, onRefresh, selectedTicketId, onCl
       {selectedTicket && (
         <TicketModal 
           ticket={selectedTicket}
+          allTickets={tickets}
           onClose={() => {
             setSelectedTicket(null)
             onCloseTicket?.()

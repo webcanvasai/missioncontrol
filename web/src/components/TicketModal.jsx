@@ -19,7 +19,7 @@ function renderMarkdown(text) {
   })
 }
 
-export default function TicketModal({ ticket, onClose }) {
+export default function TicketModal({ ticket, onClose, allTickets = [] }) {
   // Close on Escape key
   useEffect(() => {
     function handleEscape(e) {
@@ -28,6 +28,16 @@ export default function TicketModal({ ticket, onClose }) {
     document.addEventListener('keydown', handleEscape)
     return () => document.removeEventListener('keydown', handleEscape)
   }, [onClose])
+  
+  // Check blocker status
+  const blockedBy = ticket.dependencies && ticket.dependencies.length > 0
+    ? ticket.dependencies
+        .map(depId => allTickets.find(t => t.id === depId))
+        .filter(Boolean)
+    : []
+  
+  const unresolvedBlockers = blockedBy.filter(t => t.status !== 'done')
+  const isBlocked = unresolvedBlockers.length > 0
   
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -51,6 +61,26 @@ export default function TicketModal({ ticket, onClose }) {
               dangerouslySetInnerHTML={{ __html: renderMarkdown(ticket.description) }}
             />
           </div>
+          
+          {isBlocked && (
+            <div className="modal-section modal-section-blocked">
+              <div className="modal-section-title">🔒 Blocked By</div>
+              <div className="modal-blocker-warning">
+                This task is blocked by {unresolvedBlockers.length} unresolved {unresolvedBlockers.length === 1 ? 'dependency' : 'dependencies'}
+              </div>
+              <div className="modal-blockers">
+                {unresolvedBlockers.map(blocker => (
+                  <div key={blocker.id} className="modal-blocker-item">
+                    <span className="modal-blocker-id">{blocker.id}</span>
+                    <span className="modal-blocker-title">{blocker.title}</span>
+                    <span className={`modal-blocker-status status-${blocker.status}`}>
+                      {blocker.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           
           {ticket.context && (
             <div className="modal-section">
