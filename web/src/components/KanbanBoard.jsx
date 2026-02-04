@@ -1,9 +1,19 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import TicketCard from './TicketCard'
 import TicketModal from './TicketModal'
 
-export default function KanbanBoard({ tickets, onRefresh }) {
+export default function KanbanBoard({ tickets, onRefresh, selectedTicketId, onCloseTicket }) {
   const [selectedTicket, setSelectedTicket] = useState(null)
+  
+  // Open ticket when selected from command palette
+  useEffect(() => {
+    if (selectedTicketId) {
+      const ticket = tickets.find(t => t.id === selectedTicketId)
+      if (ticket) {
+        setSelectedTicket(ticket)
+      }
+    }
+  }, [selectedTicketId, tickets])
   
   // Group tickets by status
   const groups = useMemo(() => {
@@ -116,7 +126,10 @@ export default function KanbanBoard({ tickets, onRefresh }) {
       {selectedTicket && (
         <TicketModal 
           ticket={selectedTicket}
-          onClose={() => setSelectedTicket(null)}
+          onClose={() => {
+            setSelectedTicket(null)
+            onCloseTicket?.()
+          }}
         />
       )}
     </>

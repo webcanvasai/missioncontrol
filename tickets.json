@@ -35,10 +35,10 @@
       "title": "Build command palette (Cmd+K)",
       "description": "**Problem:**\nNo universal search/action interface. Users can't quickly find tasks, switch views, or execute commands without clicking through menus.\n\n**Solution:**\nBuild Cmd+K command palette (like Linear, VS Code, Raycast) for universal search and quick actions.\n\n**Features:**\n- **Search everything:** Tasks, projects, docs, memory files\n- **Quick actions:** Create task, switch view, filter by project\n- **Fuzzy matching:** Type partial matches (e.g., \"mc\" finds \"Mission Control\")\n- **Keyboard navigation:** Arrow keys + Enter\n- **Recent items:** Show recently accessed tasks/views\n\n**Technical Implementation:**\n- Modal overlay with search input\n- Debounced search (200ms) across all data sources\n- Fuzzy search library (e.g., fuse.js)\n- Command registry for actions\n- State management for search results\n- Keyboard event handlers\n\n**UI Design:**\n- Dark modal with blur backdrop\n- Search input at top\n- Results grouped by type (Tasks, Projects, Actions)\n- Show keyboard shortcuts for each result\n- Highlight matched characters\n\n**Acceptance Criteria:**\n- [ ] Cmd+K opens/closes palette\n- [ ] Search finds tasks by ID, title, description\n- [ ] Search finds projects by name\n- [ ] Quick actions work (create task, switch view, etc.)\n- [ ] Keyboard navigation (up/down/enter)\n- [ ] Esc closes palette\n- [ ] Results update as you type (<300ms)\n- [ ] Mobile responsive (tap to open)",
       "project": "Mission Control",
-      "status": "groomed",
+      "status": "done",
       "priority": "high",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-03T12:12:00Z"
+      "updatedAt": "2026-02-04T10:40:00Z"
     },
     {
       "id": "TICK-005",

@@ -3,6 +3,7 @@ import './App.css'
 import KanbanBoard from './components/KanbanBoard'
 import TopNav from './components/TopNav'
 import KeyboardShortcutsHelp from './components/KeyboardShortcutsHelp'
+import CommandPalette from './components/CommandPalette'
 import { useKeyboardShortcuts, useSequenceShortcuts } from './hooks/useKeyboardShortcuts'
 
 function App() {
@@ -10,6 +11,8 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [connected, setConnected] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
+  const [showCommandPalette, setShowCommandPalette] = useState(false)
+  const [selectedTicket, setSelectedTicket] = useState(null)
 
   // Fetch tickets from API
   useEffect(() => {
@@ -61,11 +64,12 @@ function App() {
   // Keyboard shortcuts
   useKeyboardShortcuts({
     onCommandPalette: () => {
-      console.log('Command palette (coming in TICK-004)')
-      // TODO: Implement in TICK-004
+      setShowCommandPalette(true)
     },
     onEscape: () => {
       setShowHelp(false)
+      setShowCommandPalette(false)
+      setSelectedTicket(null)
     },
     onNewTask: () => {
       console.log('New task (coming soon)')
@@ -117,7 +121,19 @@ function App() {
   return (
     <div className="app">
       <TopNav connected={connected} onShowHelp={() => setShowHelp(true)} />
-      <KanbanBoard tickets={tickets} onRefresh={fetchTickets} />
+      <KanbanBoard 
+        tickets={tickets} 
+        onRefresh={fetchTickets}
+        selectedTicketId={selectedTicket}
+        onCloseTicket={() => setSelectedTicket(null)}
+      />
+      {showCommandPalette && (
+        <CommandPalette 
+          tickets={tickets}
+          onClose={() => setShowCommandPalette(false)}
+          onSelectTicket={(id) => setSelectedTicket(id)}
+        />
+      )}
       {showHelp && <KeyboardShortcutsHelp onClose={() => setShowHelp(false)} />}
     </div>
   )
