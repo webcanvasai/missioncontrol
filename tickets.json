@@ -329,6 +329,26 @@
       "priority": "medium",
       "createdAt": "2026-02-04T04:41:00Z",
       "updatedAt": "2026-02-04T04:51:00Z"
+    },
+    {
+      "id": "TICK-034",
+      "title": "Use React for the frontend",
+      "description": "Migrate Mission Control frontend from vanilla JavaScript to React for better component architecture, state management, and developer experience.",
+      "project": "Mission Control",
+      "status": "backlog",
+      "priority": "medium",
+      "createdAt": "2026-02-04T05:12:00Z",
+      "updatedAt": "2026-02-04T05:12:00Z"
+    },
+    {
+      "id": "TICK-035",
+      "title": "Use Obsidian to store tickets and build API for React Native frontend",
+      "description": "**Problem:**\nTickets are currently stored in tickets.json, which doesn't integrate with existing knowledge management workflows. A React Native mobile app would need an API to access ticket data.\n\n**Solution:**\nMigrate ticket storage to Obsidian markdown files for seamless integration with existing vault. Build REST API to serve ticket data to React Native mobile app.\n\n**Architecture:**\n\n**1. Obsidian Storage (~/Kolenko/Mission Control/)**\n- Each ticket as markdown file: `TICK-XXX.md`\n- Frontmatter for metadata (status, priority, project, dates)\n- Body contains description in markdown\n- Bidirectional links to related notes\n\n**Example ticket file (TICK-035.md):**\n```markdown\n---\nid: TICK-035\ntitle: Use Obsidian to store tickets\nstatus: backlog\npriority: high\nproject: Mission Control\ncreatedAt: 2026-02-04T05:14:00Z\nupdatedAt: 2026-02-04T05:14:00Z\ntags: [infrastructure, storage, api]\n---\n\n## Problem\nTickets stored in JSON don't integrate with knowledge management...\n\n## Solution\nMigrate to Obsidian markdown files...\n\n## Related\n- [[TICK-006]] - Obsidian bidirectional linking\n- [[Projects/Mission Control/Architecture]]\n```\n\n**2. REST API (Node.js + Express)**\n\n**Endpoints:**\n- `GET /api/tickets` - List all tickets\n- `GET /api/tickets/:id` - Get single ticket\n- `POST /api/tickets` - Create ticket\n- `PUT /api/tickets/:id` - Update ticket\n- `DELETE /api/tickets/:id` - Delete ticket\n- `GET /api/projects` - List projects\n- `GET /api/activity` - Get activity feed\n\n**File Operations:**\n- Read vault directory to list tickets\n- Parse frontmatter + body for each ticket\n- Write updates back to markdown files\n- Trigger Obsidian sync (if running)\n\n**3. React Native Mobile App**\n- Kanban board view (same swim lanes)\n- Ticket detail screen\n- Create/edit tickets\n- Pull-to-refresh\n- Offline mode (local cache)\n- Push notifications for updates\n\n**Migration Plan:**\n\n**Phase 1: Dual Storage**\n- Keep tickets.json as primary\n- Add sync script to write to Obsidian\n- API reads from both sources\n\n**Phase 2: Obsidian Primary**\n- API reads/writes to Obsidian\n- tickets.json becomes cache\n- File watcher on Obsidian vault\n\n**Phase 3: React Native App**\n- Build mobile app\n- Connect to API\n- Test offline mode\n\n**Technical Stack:**\n- **Storage:** Obsidian markdown files\n- **API:** Node.js + Express + gray-matter (frontmatter parsing)\n- **Mobile:** React Native + Expo\n- **Sync:** WebSocket for real-time + file watcher\n\n**Benefits:**\n- Tickets live alongside project docs\n- Full markdown editing in Obsidian\n- Bidirectional links to notes\n- Mobile access via API\n- Single source of truth\n\n**Challenges:**\n- File system writes (handle conflicts)\n- Obsidian sync timing\n- API authentication/security\n- Offline conflict resolution\n\n**Acceptance Criteria:**\n- [ ] Tickets stored in Obsidian vault as markdown\n- [ ] Frontmatter contains all metadata\n- [ ] REST API serves ticket data\n- [ ] API can create/update/delete tickets\n- [ ] File watcher detects Obsidian edits\n- [ ] React Native app connects to API\n- [ ] Mobile app displays kanban board\n- [ ] Real-time updates work\n- [ ] Bidirectional links resolve correctly\n- [ ] No data loss during migration",
+      "project": "Mission Control",
+      "status": "in-progress",
+      "priority": "high",
+      "createdAt": "2026-02-04T05:14:00Z",
+      "updatedAt": "2026-02-04T05:45:00Z"
     }
   ],
   "activity": [
@@ -499,7 +519,21 @@
       "action": "completed",
       "target": "Order tickets by newest to oldest in swim lanes",
       "timestamp": "2026-02-04T04:51:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Use React for the frontend",
+      "timestamp": "2026-02-04T05:12:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Use Obsidian to store tickets and build API for React Native frontend",
+      "timestamp": "2026-02-04T05:14:00Z"
     }
   ],
-  "nextId": 34
+  "nextId": 36
 }
