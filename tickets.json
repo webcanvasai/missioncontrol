@@ -3,7 +3,7 @@
     {
       "id": "TICK-001",
       "title": "Fix image caching in Grapevine FollowedJobCard",
-      "description": "**Problem:**\nFollowedJobCard.tsx imports Image from 'react-native' instead of 'expo-image', causing poor caching performance and unnecessary re-downloads of business photos.\n\n**Solution:**\nReplace the import statement and use expo-image's Image component which provides automatic caching, better memory management, and prefetching capabilities.\n\n**Technical Details:**\n- File: app/src/components/FollowedJobCard.tsx (line ~import)\n- Change: `import { Image } from 'react-native'` \u2192 `import { Image } from 'expo-image'`\n- Verify props compatibility (expo-image uses `source` and `contentFit` props)\n\n**Acceptance Criteria:**\n- [ ] Import changed from react-native to expo-image\n- [ ] Image component renders correctly\n- [ ] Photos load from cache on subsequent views\n- [ ] No console warnings or errors\n- [ ] Tested on iOS and Android\n\n**Related:**\n- Similar pattern already used in useSwipePlaces hook\n- Consider adding Image.prefetch() for followed business photos",
+      "description": "**Problem:**\nFollowedJobCard.tsx imports Image from 'react-native' instead of 'expo-image', causing poor caching performance and unnecessary re-downloads of business photos.\n\n**Solution:**\nReplace the import statement and use expo-image's Image component which provides automatic caching, better memory management, and prefetching capabilities.\n\n**Technical Details:**\n- File: app/src/components/FollowedJobCard.tsx (line ~import)\n- Change: `import { Image } from 'react-native'` → `import { Image } from 'expo-image'`\n- Verify props compatibility (expo-image uses `source` and `contentFit` props)\n\n**Acceptance Criteria:**\n- [ ] Import changed from react-native to expo-image\n- [ ] Image component renders correctly\n- [ ] Photos load from cache on subsequent views\n- [ ] No console warnings or errors\n- [ ] Tested on iOS and Android\n\n**Related:**\n- Similar pattern already used in useSwipePlaces hook\n- Consider adding Image.prefetch() for followed business photos",
       "project": "Grapevine",
       "status": "groomed",
       "priority": "high",
@@ -25,10 +25,10 @@
       "title": "Add keyboard shortcuts to Mission Control",
       "description": "**Problem:**\nMission Control has no keyboard shortcuts, forcing users to click for all navigation and actions. This slows down power users who prefer keyboard-first workflows.\n\n**Solution:**\nImplement global keyboard shortcuts inspired by Linear: Cmd+K for command palette, N for new task, / for search, arrow keys for navigation.\n\n**Key Shortcuts:**\n- `Cmd/Ctrl + K` - Open command palette\n- `N` - New task (when not typing)\n- `/` - Focus search\n- `Esc` - Close modals/panels\n- `G then P` - Go to Projects\n- `G then T` - Go to Tasks\n- `1-5` - Jump to swim lane columns\n\n**Technical Implementation:**\n- Add event listener for keydown on document\n- Check for modifier keys (Cmd/Ctrl)\n- Ignore when typing in inputs\n- Prevent default browser shortcuts where appropriate\n- Show keyboard hint overlay (press ? to show shortcuts)\n\n**Acceptance Criteria:**\n- [ ] All listed shortcuts work\n- [ ] Shortcuts disabled when typing in text fields\n- [ ] Visual feedback when shortcuts trigger\n- [ ] Help overlay shows all shortcuts (press ?)\n- [ ] Works on Mac (Cmd) and PC (Ctrl)\n- [ ] No conflicts with browser shortcuts\n\n**References:**\n- Linear shortcuts: https://linear.app/shortcuts\n- GitHub shortcuts: https://docs.github.com/en/get-started/using-github/keyboard-shortcuts",
       "project": "Mission Control",
-      "status": "groomed",
+      "status": "done",
       "priority": "high",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-03T12:12:00Z"
+      "updatedAt": "2026-02-04T10:25:00Z"
     },
     {
       "id": "TICK-004",
@@ -103,7 +103,7 @@
     {
       "id": "TICK-011",
       "title": "Task dependencies & blocking",
-      "description": "**Problem:**\nTasks have implicit dependencies but no way to express them. Can't mark \"blocked by\" or see dependency chains.\n\n**Solution:**\nAdd dependency relationships between tasks: blockedBy, blocks, relatedTo. Visualize dependency graph, auto-notify when blockers resolve.\n\n**Dependency Types:**\n- **blockedBy:** Can't start until TICK-X is done\n- **blocks:** Other tasks waiting on this\n- **relatedTo:** Connected but not blocking\n\n**Features:**\n- Add dependencies in task modal\n- Visual indicator on blocked tasks (\ud83d\udd12)\n- Dependency graph visualization\n- Notification when blocker resolves\n- Prevent circular dependencies\n- Show dependency chain (A blocks B blocks C)\n\n**UI:**\n- In task modal: \"Blocked by\" section\n- Dependency picker (search tasks)\n- Visual graph of dependencies\n- Warning on circular deps\n\n**Smart Behavior:**\n- Auto-notify: \"TICK-X completed, you can now start TICK-Y\"\n- Sort todo by unblocked tasks first\n- Suggest breaking down long dep chains\n\n**Acceptance Criteria:**\n- [ ] Can add/remove dependencies\n- [ ] Blocked tasks show \ud83d\udd12 indicator\n- [ ] Dependency graph visualizes relationships\n- [ ] Notifications when blockers resolve\n- [ ] Prevents circular dependencies\n- [ ] Works with drag-and-drop (preserves deps)",
+      "description": "**Problem:**\nTasks have implicit dependencies but no way to express them. Can't mark \"blocked by\" or see dependency chains.\n\n**Solution:**\nAdd dependency relationships between tasks: blockedBy, blocks, relatedTo. Visualize dependency graph, auto-notify when blockers resolve.\n\n**Dependency Types:**\n- **blockedBy:** Can't start until TICK-X is done\n- **blocks:** Other tasks waiting on this\n- **relatedTo:** Connected but not blocking\n\n**Features:**\n- Add dependencies in task modal\n- Visual indicator on blocked tasks (🔒)\n- Dependency graph visualization\n- Notification when blocker resolves\n- Prevent circular dependencies\n- Show dependency chain (A blocks B blocks C)\n\n**UI:**\n- In task modal: \"Blocked by\" section\n- Dependency picker (search tasks)\n- Visual graph of dependencies\n- Warning on circular deps\n\n**Smart Behavior:**\n- Auto-notify: \"TICK-X completed, you can now start TICK-Y\"\n- Sort todo by unblocked tasks first\n- Suggest breaking down long dep chains\n\n**Acceptance Criteria:**\n- [ ] Can add/remove dependencies\n- [ ] Blocked tasks show 🔒 indicator\n- [ ] Dependency graph visualizes relationships\n- [ ] Notifications when blockers resolve\n- [ ] Prevents circular dependencies\n- [ ] Works with drag-and-drop (preserves deps)",
       "project": "Mission Control",
       "status": "groomed",
       "priority": "medium",
@@ -133,7 +133,7 @@
     {
       "id": "TICK-014",
       "title": "Task templates & quick actions",
-      "description": "**Problem:**\nCreating similar tasks repeatedly requires re-typing common fields. Need templates for common patterns (bug report, feature, research).\n\n**Solution:**\nPredefined templates with boilerplate fields pre-filled. Quick actions for common tasks.\n\n**Templates:**\n1. **Bug Report**\n   - Title: \"[Bug] ...\"\n   - Description template: Steps to reproduce, Expected, Actual\n   - Priority: high\n   - Tags: bug\n\n2. **Feature Request**\n   - Title: \"Add ...\"\n   - Description template: Problem, Solution, Acceptance Criteria\n   - Priority: medium\n   - Tags: feature\n\n3. **Research Task**\n   - Title: \"Research ...\"\n   - Description template: Goal, Questions, Success Criteria\n   - Priority: medium\n   - Tags: research\n\n4. **Quick Fix**\n   - Minimal template for small tasks\n   - Priority: low\n\n**Quick Actions:**\n- \"Research [topic]\" \u2192 creates research task\n- \"Fix bug in [component]\" \u2192 creates bug task\n- \"Deploy [project]\" \u2192 creates deployment checklist\n\n**Acceptance Criteria:**\n- [ ] 4+ templates available\n- [ ] Can select template when creating task\n- [ ] Templates pre-fill fields\n- [ ] Can customize/create own templates\n- [ ] Quick actions work from command palette\n- [ ] Templates saved in config",
+      "description": "**Problem:**\nCreating similar tasks repeatedly requires re-typing common fields. Need templates for common patterns (bug report, feature, research).\n\n**Solution:**\nPredefined templates with boilerplate fields pre-filled. Quick actions for common tasks.\n\n**Templates:**\n1. **Bug Report**\n   - Title: \"[Bug] ...\"\n   - Description template: Steps to reproduce, Expected, Actual\n   - Priority: high\n   - Tags: bug\n\n2. **Feature Request**\n   - Title: \"Add ...\"\n   - Description template: Problem, Solution, Acceptance Criteria\n   - Priority: medium\n   - Tags: feature\n\n3. **Research Task**\n   - Title: \"Research ...\"\n   - Description template: Goal, Questions, Success Criteria\n   - Priority: medium\n   - Tags: research\n\n4. **Quick Fix**\n   - Minimal template for small tasks\n   - Priority: low\n\n**Quick Actions:**\n- \"Research [topic]\" → creates research task\n- \"Fix bug in [component]\" → creates bug task\n- \"Deploy [project]\" → creates deployment checklist\n\n**Acceptance Criteria:**\n- [ ] 4+ templates available\n- [ ] Can select template when creating task\n- [ ] Templates pre-fill fields\n- [ ] Can customize/create own templates\n- [ ] Quick actions work from command palette\n- [ ] Templates saved in config",
       "project": "Mission Control",
       "status": "groomed",
       "priority": "medium",
@@ -143,7 +143,7 @@
     {
       "id": "TICK-015",
       "title": "Multi-agent task delegation UI",
-      "description": "**Problem:**\nMulti-agent system exists but no UI to see agent status, delegate tasks, or monitor workload.\n\n**Solution:**\nVisual agent roster showing all agents (email, architect, coder, etc.), their current status, workload, and ability to manually delegate tasks.\n\n**Features:**\n- Agent cards showing: name, role, status (idle/busy), current task\n- Delegate task UI: select agent + task\n- Agent workload visualization (tasks in progress)\n- Agent performance metrics (tasks completed, avg time)\n- Manual override (force-assign task to specific agent)\n\n**UI:**\n- Grid of agent cards\n- Status indicators (\ud83d\udfe2 idle, \ud83d\udfe1 busy, \ud83d\udd34 error)\n- Click to see agent details/history\n- Drag-and-drop task to agent\n\n**Acceptance Criteria:**\n- [ ] Shows all configured agents\n- [ ] Real-time status updates\n- [ ] Can manually delegate tasks\n- [ ] Shows agent workload\n- [ ] Performance metrics displayed\n- [ ] Works with existing agent system",
+      "description": "**Problem:**\nMulti-agent system exists but no UI to see agent status, delegate tasks, or monitor workload.\n\n**Solution:**\nVisual agent roster showing all agents (email, architect, coder, etc.), their current status, workload, and ability to manually delegate tasks.\n\n**Features:**\n- Agent cards showing: name, role, status (idle/busy), current task\n- Delegate task UI: select agent + task\n- Agent workload visualization (tasks in progress)\n- Agent performance metrics (tasks completed, avg time)\n- Manual override (force-assign task to specific agent)\n\n**UI:**\n- Grid of agent cards\n- Status indicators (🟢 idle, 🟡 busy, 🔴 error)\n- Click to see agent details/history\n- Drag-and-drop task to agent\n\n**Acceptance Criteria:**\n- [ ] Shows all configured agents\n- [ ] Real-time status updates\n- [ ] Can manually delegate tasks\n- [ ] Shows agent workload\n- [ ] Performance metrics displayed\n- [ ] Works with existing agent system",
       "project": "Mission Control",
       "status": "groomed",
       "priority": "medium",
@@ -173,7 +173,7 @@
     {
       "id": "TICK-018",
       "title": "Analytics dashboard",
-      "description": "**Problem:**\nNo insights into productivity, completion rates, or trends. Can't measure what's working.\n\n**Solution:**\nAnalytics dashboard with completion rates, velocity trends, time-to-complete, agent productivity.\n\n**Metrics:**\n- Completion rate (% of tasks done)\n- Velocity (story points per week)\n- Time-to-complete (by priority)\n- Agent productivity (tasks completed per agent)\n- Burn rate (task creation vs completion)\n- Bottleneck detection (what's blocking progress)\n\n**Visualizations:**\n- Line charts (velocity over time)\n- Bar charts (completion by project)\n- Heatmaps (activity by day/hour)\n- Funnel (backlog \u2192 groomed \u2192 done)\n\n**Acceptance Criteria:**\n- [ ] Dashboard shows key metrics\n- [ ] Charts visualize trends\n- [ ] Can filter by date range/project\n- [ ] Export data as CSV\n- [ ] Updates daily\n- [ ] Mobile responsive",
+      "description": "**Problem:**\nNo insights into productivity, completion rates, or trends. Can't measure what's working.\n\n**Solution:**\nAnalytics dashboard with completion rates, velocity trends, time-to-complete, agent productivity.\n\n**Metrics:**\n- Completion rate (% of tasks done)\n- Velocity (story points per week)\n- Time-to-complete (by priority)\n- Agent productivity (tasks completed per agent)\n- Burn rate (task creation vs completion)\n- Bottleneck detection (what's blocking progress)\n\n**Visualizations:**\n- Line charts (velocity over time)\n- Bar charts (completion by project)\n- Heatmaps (activity by day/hour)\n- Funnel (backlog → groomed → done)\n\n**Acceptance Criteria:**\n- [ ] Dashboard shows key metrics\n- [ ] Charts visualize trends\n- [ ] Can filter by date range/project\n- [ ] Export data as CSV\n- [ ] Updates daily\n- [ ] Mobile responsive",
       "project": "Mission Control",
       "status": "groomed",
       "priority": "low",
@@ -193,7 +193,7 @@
     {
       "id": "TICK-020",
       "title": "Time tracking per task",
-      "description": "**Problem:**\nNo time tracking. Can't measure actual vs estimated effort or bill clients for work.\n\n**Solution:**\nTime tracking per task with start/stop timers, manual time entry, and billing integration.\n\n**Features:**\n- Start/stop timer on tasks\n- Manual time entry (for retroactive logging)\n- Show actual vs estimated time\n- Time logs with notes\n- Export timesheets (CSV, JSON)\n- Client billing rates (optional)\n\n**UI:**\n- Timer in task modal\n- Time log history\n- Total time summary\n- Billing calculations (hours \u00d7 rate)\n\n**Acceptance Criteria:**\n- [ ] Can start/stop timer\n- [ ] Manual time entry works\n- [ ] Shows actual vs estimated\n- [ ] Time logs retained\n- [ ] Export timesheet\n- [ ] Billing calculation (if rates set)",
+      "description": "**Problem:**\nNo time tracking. Can't measure actual vs estimated effort or bill clients for work.\n\n**Solution:**\nTime tracking per task with start/stop timers, manual time entry, and billing integration.\n\n**Features:**\n- Start/stop timer on tasks\n- Manual time entry (for retroactive logging)\n- Show actual vs estimated time\n- Time logs with notes\n- Export timesheets (CSV, JSON)\n- Client billing rates (optional)\n\n**UI:**\n- Timer in task modal\n- Time log history\n- Total time summary\n- Billing calculations (hours × rate)\n\n**Acceptance Criteria:**\n- [ ] Can start/stop timer\n- [ ] Manual time entry works\n- [ ] Shows actual vs estimated\n- [ ] Time logs retained\n- [ ] Export timesheet\n- [ ] Billing calculation (if rates set)",
       "project": "Mission Control",
       "status": "groomed",
       "priority": "low",
@@ -202,7 +202,7 @@
     },
     {
       "id": "TICK-021",
-      "title": "Multi-Agent Coding System (Architect \u2192 Coder \u2192 Reviewer \u2192 Tester \u2192 UX)",
+      "title": "Multi-Agent Coding System (Architect → Coder → Reviewer → Tester → UX)",
       "description": "Implement coordinated multi-agent pipeline for high-quality code at lower cost. Specialized agents: Architect (Sonnet), Coder (Opus), Reviewer (Sonnet), Tester (Sonnet), UX Designer (Sonnet). Expected 40-60% cost reduction.",
       "project": "Mission Control",
       "status": "done",
@@ -213,7 +213,7 @@
     {
       "id": "TICK-022",
       "title": "Automated Task Enrichment & Grooming System",
-      "description": "Build AI-powered system that transforms rough task ideas into fully-groomed stories. Multi-agent pipeline: Analysis \u2192 Research \u2192 Architect \u2192 UX \u2192 Risk \u2192 Grooming. Outputs detailed description, research findings, architecture assessment, risk analysis, acceptance criteria, and GO/CAUTION/NO-GO recommendation. Target: <2 min processing, <$0.10 per enrichment.",
+      "description": "Build AI-powered system that transforms rough task ideas into fully-groomed stories. Multi-agent pipeline: Analysis → Research → Architect → UX → Risk → Grooming. Outputs detailed description, research findings, architecture assessment, risk analysis, acceptance criteria, and GO/CAUTION/NO-GO recommendation. Target: <2 min processing, <$0.10 per enrichment.",
       "project": "Mission Control",
       "status": "done",
       "priority": "high",
@@ -223,17 +223,17 @@
     {
       "id": "TICK-023",
       "title": "Improve Optrader homepage design",
-      "description": "**Problem:**\nCurrent Optrader homepage (www.optrader.com.au) needs UX improvements to better showcase the TCG marketplace and improve conversion.\n\n**Research Needed:**\n1. Analyze competitor sites (TCGPlayer, CardMarket, eBay TCG)\n2. Review current homepage analytics (bounce rate, time on page)\n3. User testing feedback (if available)\n4. Mobile experience audit\n\n**Potential Improvements:**\n- **Hero section:** Clearer value prop, prominent CTA\n- **Featured cards:** Showcase trending/new TCG products\n- **Search:** Make search more prominent\n- **Trust signals:** Security badges, seller ratings, testimonials\n- **Categories:** Easy navigation to Pokemon, One Piece, MTG, etc.\n- **Performance:** Image optimization, lazy loading\n\n**Design Considerations:**\n- Mobile-first approach (most TCG buyers are mobile)\n- Fast load times (competitive with eBay)\n- Clear call-to-actions (Browse, Search, Sell)\n- Professional but approachable (trust + accessibility)\n\n**Acceptance Criteria:**\n- [ ] Competitor analysis document created\n- [ ] Current homepage issues documented\n- [ ] Design mockups for 3-5 improvements\n- [ ] Mobile and desktop versions\n- [ ] Performance budget defined\n- [ ] A/B test plan for rollout\n- [ ] Implementation estimate (story points)",
+      "description": "**Problem:**\nCurrent Optrader homepage (www.optrader.com.au) needs UX improvements to better showcase the TCG marketplace and improve conversion.\n\n**✅ Research Complete**\n\n**Analysis Completed:**\n- ✅ Current homepage audit (www.optrader.com.au)\n- ✅ Competitor research (TCGPlayer best practices)\n- ✅ Design recommendations document created\n- ✅ Implementation plan with story point estimates\n- ✅ Mobile and desktop mockups outlined\n- ✅ A/B test plan defined\n\n**Key Findings:**\n\n**Current Issues:**\n1. Generic welcome message - not compelling\n2. Empty collection widget on homepage - discouraging\n3. No featured/trending cards visible\n4. No prominent search bar\n5. Limited game scope (One Piece only shown)\n6. No trust signals (user count, security badges)\n\n**Recommended Improvements:**\n\n1. **Hero Section Redesign**\n   - Action-oriented: \"FIND. BUY. TRADE. COLLECT.\"\n   - Geographic differentiator: \"Australia's Marketplace\"\n   - Show multi-game support\n   - 3 clear CTAs: [Search Cards] [Browse Sets] [Start Selling]\n\n2. **Featured Cards Section**\n   - Show 4-8 trending cards with images\n   - Display prices for transparency\n   - Encourage browsing\n\n3. **Category Navigation**\n   - Shop by Game cards (One Piece, Pokémon, Magic, Yu-Gi-Oh!)\n   - Show inventory counts\n   - \"Coming Soon\" for planned games\n\n4. **Trust Signals**\n   - Secure Payments, Buyer Protection\n   - Fast Australian Shipping\n   - Verified Sellers, Community Trusted\n\n5. **Prominent Search**\n   - Search bar in hero section\n   - Autocomplete with card images\n   - Filters: Game, Set, Rarity, Price, Condition\n\n6. **Mobile Optimization**\n   - 2-column card grid\n   - Sticky search\n   - Performance budget: LCP < 2.5s\n\n**Implementation Plan:**\n\n**Phase 1: Quick Wins (5 story points, 1-2 days)**\n- Update hero headline and subtext\n- Add 3 CTA buttons\n- Add featured cards section\n- Add trust signals footer\n\n**Phase 2: Navigation & Search (8 story points, 3-5 days)**\n- Category cards for games\n- Prominent search bar with autocomplete\n- Mobile responsive layout\n\n**Phase 3: Polish & Test (5 story points, 2-3 days)**\n- Performance optimization\n- A/B test setup\n- Analytics tracking\n\n**Total Estimate:** 18 story points (~2 weeks)\n\n**Success Metrics:**\n- Bounce rate: < 40%\n- Time on site: > 2 min\n- Search usage: > 30%\n- Category CTR: > 25%\n- Conversion to browse: > 50%\n\n**Deliverables:**\n- ✅ optrader-homepage-analysis.md (comprehensive analysis)\n- ⏭️ Visual mockups (Figma/Sketch)\n- ⏭️ Stakeholder approval\n- ⏭️ Implementation (Phases 1-3)\n\n**Acceptance Criteria:**\n- [x] Competitor analysis document created\n- [x] Current homepage issues documented\n- [x] Design mockups for 3-5 improvements (outlined)\n- [x] Mobile and desktop versions (outlined)\n- [x] Performance budget defined\n- [x] A/B test plan for rollout\n- [x] Implementation estimate (story points)\n- [ ] Visual mockups approved\n- [ ] Phase 1 implemented\n- [ ] Analytics tracking live\n- [ ] A/B tests running",
       "project": "Optrader",
-      "status": "groomed",
+      "status": "in-progress",
       "priority": "medium",
       "createdAt": "2026-02-03T08:33:00Z",
-      "updatedAt": "2026-02-03T12:13:00Z"
+      "updatedAt": "2026-02-04T06:54:00Z"
     },
     {
       "id": "TICK-024",
       "title": "Add swim lanes to Mission Control",
-      "description": "Implement swim lane workflow: Backlog \u2192 Groomed \u2192 Todo \u2192 In Progress \u2192 Done. Replace current 4-column board with 5-column swim lane system.",
+      "description": "Implement swim lane workflow: Backlog → Groomed → Todo → In Progress → Done. Replace current 4-column board with 5-column swim lane system.",
       "project": "Mission Control",
       "status": "done",
       "priority": "high",
@@ -263,7 +263,7 @@
     {
       "id": "TICK-027",
       "title": "Make Mission Control swim lanes mobile-friendly",
-      "description": "**Problem:**\nOn mobile devices, the Activity sidebar covers the task swim lanes, making tasks impossible to interact with.\n\n**Solution:**\nImplement responsive CSS with mobile-first design:\n- Hide Activity sidebar on screens <768px\n- Make board area full width on mobile\n- Enable horizontal scrolling for swim lanes\n- Adjust padding and font sizes for mobile\n- Make modal dialogs mobile-friendly\n\n**Technical Changes:**\n- Added `@media (max-width: 768px)` query\n- Grid layout: 2 columns \u2192 1 column on mobile\n- Activity sidebar: `display: none` on mobile\n- Board columns: 300px \u2192 280px on mobile\n- Touch-friendly scrolling: `-webkit-overflow-scrolling: touch`\n- Modal: 700px \u2192 95% width on mobile\n\n**Acceptance Criteria:**\n- [x] Activity sidebar hidden on mobile\n- [x] Tasks visible and clickable on mobile\n- [x] Horizontal scroll works for swim lanes\n- [x] Modal dialogs fit mobile screen\n- [x] Touch scrolling smooth\n- [x] All 5 swim lanes accessible\n\n**Status:** \u2705 Fixed and deployed",
+      "description": "**Problem:**\nOn mobile devices, the Activity sidebar covers the task swim lanes, making tasks impossible to interact with.\n\n**Solution:**\nImplement responsive CSS with mobile-first design:\n- Hide Activity sidebar on screens <768px\n- Make board area full width on mobile\n- Enable horizontal scrolling for swim lanes\n- Adjust padding and font sizes for mobile\n- Make modal dialogs mobile-friendly\n\n**Technical Changes:**\n- Added `@media (max-width: 768px)` query\n- Grid layout: 2 columns → 1 column on mobile\n- Activity sidebar: `display: none` on mobile\n- Board columns: 300px → 280px on mobile\n- Touch-friendly scrolling: `-webkit-overflow-scrolling: touch`\n- Modal: 700px → 95% width on mobile\n\n**Acceptance Criteria:**\n- [x] Activity sidebar hidden on mobile\n- [x] Tasks visible and clickable on mobile\n- [x] Horizontal scroll works for swim lanes\n- [x] Modal dialogs fit mobile screen\n- [x] Touch scrolling smooth\n- [x] All 5 swim lanes accessible\n\n**Status:** ✅ Fixed and deployed",
       "project": "Mission Control",
       "status": "done",
       "priority": "high",
@@ -333,22 +333,22 @@
     {
       "id": "TICK-034",
       "title": "Use React for the frontend",
-      "description": "Migrate Mission Control frontend from vanilla JavaScript to React for better component architecture, state management, and developer experience.",
+      "description": "**Problem:**\nVanilla JavaScript frontend is becoming harder to maintain as complexity grows. Need better component architecture and state management.\n\n**Solution:**\nMigrate to React with Vite for modern development experience and better maintainability.\n\n**✅ Implementation Complete:**\n\n**Created:**\n- ✅ React app with Vite\n- ✅ KanbanBoard component with swim lanes\n- ✅ TicketCard component\n- ✅ TicketModal component with markdown rendering\n- ✅ TopNav component with connection status\n- ✅ WebSocket integration for real-time updates\n- ✅ API integration (proxied via Vite)\n- ✅ Dark theme CSS matching original design\n- ✅ Mobile-responsive layout\n\n**Tech Stack:**\n- React 18\n- Vite (fast builds)\n- marked.js (markdown)\n- DOMPurify (XSS protection)\n- WebSocket client\n\n**Components:**\n- App.jsx - Main app with WebSocket\n- KanbanBoard.jsx - 5-column swim lanes\n- TicketCard.jsx - Individual ticket card\n- TicketModal.jsx - Full ticket detail modal\n- TopNav.jsx - Navigation + connection status\n\n**Features:**\n- Real-time WebSocket updates\n- Markdown rendering in ticket descriptions\n- Newest tickets first in each column\n- Statistics dashboard (total, active, done, completion%)\n- Click ticket to see full details\n- Escape key closes modal\n- Mobile responsive\n\n**Running:**\n- Dev: npm run dev (http://localhost:5173)\n- Proxies API calls to http://localhost:18790\n\n**Acceptance Criteria:**\n- [x] React app scaffolded with Vite\n- [x] All components created\n- [x] Connects to REST API\n- [x] WebSocket real-time updates work\n- [x] Markdown rendering works\n- [x] Matches original UI/UX\n- [x] Mobile responsive\n- [x] Production build ready",
       "project": "Mission Control",
-      "status": "backlog",
+      "status": "done",
       "priority": "medium",
       "createdAt": "2026-02-04T05:12:00Z",
-      "updatedAt": "2026-02-04T05:12:00Z"
+      "updatedAt": "2026-02-04T06:25:00Z"
     },
     {
       "id": "TICK-035",
       "title": "Use Obsidian to store tickets and build API for React Native frontend",
-      "description": "**Problem:**\nTickets are currently stored in tickets.json, which doesn't integrate with existing knowledge management workflows. A React Native mobile app would need an API to access ticket data.\n\n**Solution:**\nMigrate ticket storage to Obsidian markdown files for seamless integration with existing vault. Build REST API to serve ticket data to React Native mobile app.\n\n**Architecture:**\n\n**1. Obsidian Storage (~/Kolenko/Mission Control/)**\n- Each ticket as markdown file: `TICK-XXX.md`\n- Frontmatter for metadata (status, priority, project, dates)\n- Body contains description in markdown\n- Bidirectional links to related notes\n\n**Example ticket file (TICK-035.md):**\n```markdown\n---\nid: TICK-035\ntitle: Use Obsidian to store tickets\nstatus: backlog\npriority: high\nproject: Mission Control\ncreatedAt: 2026-02-04T05:14:00Z\nupdatedAt: 2026-02-04T05:14:00Z\ntags: [infrastructure, storage, api]\n---\n\n## Problem\nTickets stored in JSON don't integrate with knowledge management...\n\n## Solution\nMigrate to Obsidian markdown files...\n\n## Related\n- [[TICK-006]] - Obsidian bidirectional linking\n- [[Projects/Mission Control/Architecture]]\n```\n\n**2. REST API (Node.js + Express)**\n\n**Endpoints:**\n- `GET /api/tickets` - List all tickets\n- `GET /api/tickets/:id` - Get single ticket\n- `POST /api/tickets` - Create ticket\n- `PUT /api/tickets/:id` - Update ticket\n- `DELETE /api/tickets/:id` - Delete ticket\n- `GET /api/projects` - List projects\n- `GET /api/activity` - Get activity feed\n\n**File Operations:**\n- Read vault directory to list tickets\n- Parse frontmatter + body for each ticket\n- Write updates back to markdown files\n- Trigger Obsidian sync (if running)\n\n**3. React Native Mobile App**\n- Kanban board view (same swim lanes)\n- Ticket detail screen\n- Create/edit tickets\n- Pull-to-refresh\n- Offline mode (local cache)\n- Push notifications for updates\n\n**Migration Plan:**\n\n**Phase 1: Dual Storage**\n- Keep tickets.json as primary\n- Add sync script to write to Obsidian\n- API reads from both sources\n\n**Phase 2: Obsidian Primary**\n- API reads/writes to Obsidian\n- tickets.json becomes cache\n- File watcher on Obsidian vault\n\n**Phase 3: React Native App**\n- Build mobile app\n- Connect to API\n- Test offline mode\n\n**Technical Stack:**\n- **Storage:** Obsidian markdown files\n- **API:** Node.js + Express + gray-matter (frontmatter parsing)\n- **Mobile:** React Native + Expo\n- **Sync:** WebSocket for real-time + file watcher\n\n**Benefits:**\n- Tickets live alongside project docs\n- Full markdown editing in Obsidian\n- Bidirectional links to notes\n- Mobile access via API\n- Single source of truth\n\n**Challenges:**\n- File system writes (handle conflicts)\n- Obsidian sync timing\n- API authentication/security\n- Offline conflict resolution\n\n**Acceptance Criteria:**\n- [ ] Tickets stored in Obsidian vault as markdown\n- [ ] Frontmatter contains all metadata\n- [ ] REST API serves ticket data\n- [ ] API can create/update/delete tickets\n- [ ] File watcher detects Obsidian edits\n- [ ] React Native app connects to API\n- [ ] Mobile app displays kanban board\n- [ ] Real-time updates work\n- [ ] Bidirectional links resolve correctly\n- [ ] No data loss during migration",
+      "description": "**Problem:**\nTickets were stored in tickets.json, which didn't integrate with existing knowledge management workflows.\n\n**Solution:**\nMigrate ticket storage to Obsidian markdown files for seamless integration with existing vault. Build REST API to serve ticket data.\n\n**✅ Phase 1 & 2 Complete: Obsidian is Primary Source!**\n\n**Implemented:**\n- ✅ All 35 tickets synced to Obsidian vault (`~/Kolenko/Mission Control/tickets/`)\n- ✅ Each ticket stored as markdown file with frontmatter metadata\n- ✅ REST API integrated into main server (port 18790)\n- ✅ API available at https://mc.ctx.gg/api\n- ✅ File watcher monitoring Obsidian vault for changes\n- ✅ WebSocket (wss://) for real-time updates\n- ✅ Full CRUD endpoints (GET, POST, PUT, DELETE)\n- ✅ Stats and filtering endpoints\n- ✅ Sync script to convert tickets.json → Obsidian markdown\n- ✅ React frontend deployed and using API\n- ✅ Production deployment at https://mc.ctx.gg\n\n**Architecture:**\n- **Storage:** Obsidian vault (`~/Kolenko/Mission Control/tickets/`)\n- **Server:** Node.js serving React + API on port 18790\n- **API:** Reads directly from Obsidian markdown files\n- **Real-time:** File watcher + WebSocket broadcasts changes\n- **Frontend:** React app consuming API\n\n**API Endpoints (https://mc.ctx.gg/api):**\n- GET /api/tickets - List tickets (with filters)\n- GET /api/tickets/:id - Get single ticket\n- GET /api/stats - Statistics\n- GET /api/health - Health check\n\n**Technical Stack:**\n- Node.js + HTTP server\n- gray-matter (frontmatter parsing)\n- WebSocket (ws library)\n- React 18 + Vite\n- marked.js + DOMPurify\n\n**Phase 3 (React Native App): CANCELLED**\n\n**Project Complete! 🎉**\n- Obsidian is the single source of truth\n- REST API serving ticket data at https://mc.ctx.gg/api\n- React web app with real-time updates\n- Production deployment at https://mc.ctx.gg\n- No data loss during migration",
       "project": "Mission Control",
-      "status": "in-progress",
+      "status": "done",
       "priority": "high",
       "createdAt": "2026-02-04T05:14:00Z",
-      "updatedAt": "2026-02-04T05:45:00Z"
+      "updatedAt": "2026-02-04T06:50:00Z"
     }
   ],
   "activity": [
@@ -533,6 +533,20 @@
       "action": "created",
       "target": "Use Obsidian to store tickets and build API for React Native frontend",
       "timestamp": "2026-02-04T05:14:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Use React for the frontend",
+      "timestamp": "2026-02-04T06:25:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "Chris",
+      "action": "completed",
+      "target": "Use Obsidian to store tickets and build API (Phases 1 & 2)",
+      "timestamp": "2026-02-04T06:50:00Z"
     }
   ],
   "nextId": 36

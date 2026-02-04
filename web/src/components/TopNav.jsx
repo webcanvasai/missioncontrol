@@ -1,4 +1,4 @@
-export default function TopNav({ connected }) {
+export default function TopNav({ connected, onShowHelp }) {
   return (
     <div className="topnav">
       <div className="topnav-item active">
@@ -19,6 +19,13 @@ export default function TopNav({ connected }) {
       </div>
       
       <div className="topnav-right">
+        <button 
+          className="topnav-help" 
+          onClick={onShowHelp}
+          title="Keyboard shortcuts (press ?)"
+        >
+          <span>⌨️</span>
+        </button>
         <div className={`connection-status ${connected ? 'connected' : 'disconnected'}`}>
           {connected ? '🟢 Live' : '🔴 Offline'}
         </div>

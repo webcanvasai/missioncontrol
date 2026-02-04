@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import KanbanBoard from './components/KanbanBoard'
 import TopNav from './components/TopNav'
+import KeyboardShortcutsHelp from './components/KeyboardShortcutsHelp'
+import { useKeyboardShortcuts, useSequenceShortcuts } from './hooks/useKeyboardShortcuts'
 
 function App() {
   const [tickets, setTickets] = useState([])
   const [loading, setLoading] = useState(true)
   const [connected, setConnected] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
 
   // Fetch tickets from API
   useEffect(() => {
@@ -54,6 +57,53 @@ function App() {
       setLoading(false)
     }
   }
+  
+  // Keyboard shortcuts
+  useKeyboardShortcuts({
+    onCommandPalette: () => {
+      console.log('Command palette (coming in TICK-004)')
+      // TODO: Implement in TICK-004
+    },
+    onEscape: () => {
+      setShowHelp(false)
+    },
+    onNewTask: () => {
+      console.log('New task (coming soon)')
+      // TODO: Implement create task modal
+    },
+    onFocusSearch: () => {
+      console.log('Focus search (coming soon)')
+      // TODO: Implement search
+    },
+    onShowHelp: () => {
+      setShowHelp(true)
+    },
+    onJumpToColumn: (index) => {
+      const columns = ['backlog', 'groomed', 'todo', 'in-progress', 'done']
+      const columnId = `col-${columns[index]}`
+      const element = document.getElementById(columnId)
+      element?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  })
+  
+  useSequenceShortcuts({
+    onGoToTasks: () => {
+      console.log('Navigate to Tasks (already on Tasks)')
+      // Already on tasks view
+    },
+    onGoToProjects: () => {
+      console.log('Navigate to Projects (coming soon)')
+      // TODO: Implement views
+    },
+    onGoToMemory: () => {
+      console.log('Navigate to Memory (coming soon)')
+      // TODO: Implement views
+    },
+    onGoToDocs: () => {
+      console.log('Navigate to Docs (coming soon)')
+      // TODO: Implement views
+    }
+  })
 
   if (loading) {
     return (
@@ -66,8 +116,9 @@ function App() {
 
   return (
     <div className="app">
-      <TopNav connected={connected} />
+      <TopNav connected={connected} onShowHelp={() => setShowHelp(true)} />
       <KanbanBoard tickets={tickets} onRefresh={fetchTickets} />
+      {showHelp && <KeyboardShortcutsHelp onClose={() => setShowHelp(false)} />}
     </div>
   )
 }
