@@ -52,19 +52,50 @@ export default function TicketModal({ ticket, onClose }) {
             />
           </div>
           
-          <div className="modal-section">
-            <div className="modal-section-title">Details</div>
-            <div className="modal-tags">
-              <span className="modal-tag status">{ticket.status || 'backlog'}</span>
-              <span className={`modal-tag priority-${ticket.priority || 'medium'}`}>
-                {ticket.priority || 'medium'} priority
-              </span>
-              <span className="modal-tag project">{ticket.project || 'general'}</span>
+          {ticket.context && (
+            <div className="modal-section">
+              <div className="modal-section-title">🎯 Context & Purpose</div>
+              <div className="modal-description">
+                {ticket.context}
+              </div>
             </div>
-          </div>
+          )}
+          
+          {ticket.acceptanceCriteria && ticket.acceptanceCriteria.length > 0 && (
+            <div className="modal-section">
+              <div className="modal-section-title">✅ Acceptance Criteria</div>
+              <ul className="modal-list">
+                {ticket.acceptanceCriteria.map((criterion, i) => (
+                  <li key={i}>{criterion}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          
+          {ticket.dependencies && ticket.dependencies.length > 0 && (
+            <div className="modal-section">
+              <div className="modal-section-title">🔗 Dependencies</div>
+              <div className="modal-tags">
+                {ticket.dependencies.map((dep) => (
+                  <span key={dep} className="modal-tag dependency">{dep}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {ticket.relatedDocs && ticket.relatedDocs.length > 0 && (
+            <div className="modal-section">
+              <div className="modal-section-title">📄 Related Docs</div>
+              <div className="modal-tags">
+                {ticket.relatedDocs.map((doc) => (
+                  <span key={doc} className="modal-tag doc">{doc}</span>
+                ))}
+              </div>
+            </div>
+          )}
           
           <div className="modal-section">
-            <div className="modal-section-title">Metadata</div>
+            <div className="modal-section-title">Details</div>
             <div className="modal-meta">
               <div className="modal-meta-item">
                 <div className="modal-meta-label">Project</div>
@@ -78,7 +109,20 @@ export default function TicketModal({ ticket, onClose }) {
                 <div className="modal-meta-label">Status</div>
                 <div className="modal-meta-value">{ticket.status || 'backlog'}</div>
               </div>
+              {ticket.estimatedEffort && (
+                <div className="modal-meta-item">
+                  <div className="modal-meta-label">Effort</div>
+                  <div className="modal-meta-value">{ticket.estimatedEffort}</div>
+                </div>
+              )}
             </div>
+            {ticket.tags && ticket.tags.length > 0 && (
+              <div className="modal-tags" style={{marginTop: '12px'}}>
+                {ticket.tags.map((tag) => (
+                  <span key={tag} className="modal-tag tag">{tag}</span>
+                ))}
+              </div>
+            )}
           </div>
           
           <div className="modal-section">

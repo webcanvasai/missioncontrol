@@ -28,7 +28,20 @@
       "status": "done",
       "priority": "high",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-04T10:25:00Z"
+      "updatedAt": "2026-02-04T10:25:00Z",
+      "context": "Improve productivity with keyboard-first workflow. Reduce mouse dependency and enable power users.",
+      "acceptanceCriteria": [
+        "All core shortcuts functional",
+        "Ignores shortcuts when typing",
+        "Help overlay shows all shortcuts",
+        "No conflicts with browser shortcuts"
+      ],
+      "tags": [
+        "ux",
+        "productivity",
+        "keyboard"
+      ],
+      "estimatedEffort": "3 story points"
     },
     {
       "id": "TICK-004",
@@ -38,17 +51,57 @@
       "status": "done",
       "priority": "high",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-04T10:40:00Z"
+      "updatedAt": "2026-02-04T10:40:00Z",
+      "context": "Command palette is standard in modern dev tools (VS Code, GitHub). Enables fast navigation and search without mouse.",
+      "dependencies": [
+        "TICK-003"
+      ],
+      "acceptanceCriteria": [
+        "Cmd+K opens palette",
+        "Fuzzy search works across tickets",
+        "Keyboard navigation functional",
+        "Opens selected ticket"
+      ],
+      "relatedDocs": [
+        "README.md"
+      ],
+      "tags": [
+        "ux",
+        "search",
+        "productivity"
+      ],
+      "estimatedEffort": "5 story points"
     },
     {
       "id": "TICK-005",
       "title": "Task metadata schema for AI context",
       "description": "**Problem:**\nCurrent task schema is minimal (title, description, status). AI agents need richer context to understand tasks, suggest breakdowns, and identify dependencies.\n\n**Solution:**\nExtend task metadata with AI-friendly fields: context (why), dependencies, acceptance criteria, related docs/memory.\n\n**New Fields:**\n```json\n{\n  \"context\": \"Why we're doing this, user value, business goal\",\n  \"dependencies\": [\"TICK-123\", \"TICK-456\"],\n  \"acceptanceCriteria\": [\"Criterion 1\", \"Criterion 2\"],\n  \"relatedDocs\": [\"memory/2026-02-03.md\", \"ARCHITECTURE.md\"],\n  \"estimatedEffort\": \"3-5 story points\",\n  \"tags\": [\"frontend\", \"urgent\", \"refactor\"]\n}\n```\n\n**Benefits for AI:**\n- **Context** helps agents understand purpose\n- **Dependencies** enable smart task ordering\n- **Acceptance criteria** clarify definition of done\n- **Related docs** provide background knowledge\n- **Tags** enable categorization and filtering\n\n**Migration:**\n- Add fields to tickets.json schema\n- Backfill existing tickets (optional fields)\n- Update UI to show new metadata\n- Update enrichment pipeline to populate fields\n\n**Acceptance Criteria:**\n- [ ] New fields added to schema\n- [ ] Existing tickets still load correctly\n- [ ] Modal shows new metadata fields\n- [ ] Can edit metadata in UI\n- [ ] Enrichment pipeline populates fields\n- [ ] No breaking changes to existing code",
       "project": "Mission Control",
-      "status": "groomed",
+      "status": "done",
       "priority": "high",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-03T12:12:00Z"
+      "updatedAt": "2026-02-04T10:55:00Z",
+      "context": "Enable AI agents to better understand task purpose, relationships, and completion criteria. Foundation for intelligent task suggestions and auto-triage.",
+      "dependencies": [
+        "TICK-003",
+        "TICK-004"
+      ],
+      "acceptanceCriteria": [
+        "New metadata fields added to schema",
+        "Existing tickets load without errors",
+        "Modal displays new metadata",
+        "No breaking changes to existing code"
+      ],
+      "relatedDocs": [
+        "README.md",
+        "API.md"
+      ],
+      "estimatedEffort": "3 story points",
+      "tags": [
+        "schema",
+        "ai",
+        "foundation"
+      ]
     },
     {
       "id": "TICK-006",
