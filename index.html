@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Control — dabot 🚀</title>
+<!-- Markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI Variable', system-ui, sans-serif;
+    background: #0a0a0a;
+    color: #e4e4e7;
+    min-height: 100vh;
+  }
+  
+  /* Top navigation */
+  .topnav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 32px;
+    border-bottom: 1px solid #27272a;
+    background: #09090b;
+  }
+  .topnav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #a1a1aa;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    text-decoration: none;
+  }
+  .topnav-item.active {
+    color: #fafafa;
+    background: #18181b;
+    border-color: #27272a;
+  }
+  .topnav-item:hover:not(.active) {
+    color: #e4e4e7;
+    background: #18181b50;
+  }
+  .topnav-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .topnav-user {
+    font-size: 13px;
+    color: #71717a;
+  }
+  .connection-status {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #18181b;
+    border: 1px solid #27272a;
+    transition: all 0.3s;
+  }
+  .connection-status.connected {
+    color: #22c55e;
+    border-color: #22c55e40;
+    background: #22c55e10;
+  }
+  .connection-status.disconnected {
+    color: #ef4444;
+    border-color: #ef444440;
+    background: #ef444410;
+  }
+  .connection-status.error {
+    color: #eab308;
+    border-color: #eab30840;
+    background: #eab30810;
+  }
+  
+  /* Views */
+  .view {
+    display: none;
+  }
+  .view.active {
+    display: block;
+  }
+  
+  /* Header stats section */
+  .header {
+    padding: 32px 32px 24px;
+    border-bottom: 1px solid #27272a;
+    background: #09090b;
+  }
+  .stats-row {
+    display: flex;
+    align-items: baseline;
+    gap: 48px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-value {
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .stat-value.todo { color: #f97316; }
+  .stat-value.active { color: #3b82f6; }
+  .stat-value.total { color: #e4e4e7; }
+  .stat-value.completion { color: #8b5cf6; }
+  .stat-label {
+    font-size: 13px;
+    color: #71717a;
+    font-weight: 500;
+  }
+  
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid #27272a;
+    background: #18181b;
+    color: #e4e4e7;
+    transition: all 0.15s;
+  }
+  .btn:hover {
+    background: #27272a;
+    border-color: #3f3f46;
+  }
+  .btn.primary {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: white;
+  }
+  .btn.primary:hover {
+    background: #4f46e5;
+    border-color: #4f46e5;
+  }
+  .filter-tag {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #18181b;
+    border: 1px solid #27272a;
+    color: #a1a1aa;
+    cursor: pointer;
+  }
+  .filter-tag.active {
+    background: #27272a;
+    color: #e4e4e7;
+    border-color: #3f3f46;
+  }
+  
+  /* Main layout */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    height: calc(100vh - 190px);
+  }
+  
+  /* Board area */
+  .board-area {
+    padding: 24px 32px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, 300px);
+    gap: 16px;
+    min-height: 100%;
+  }
+  
+  /* Columns */
+  .column {
+    background: #0f0f10;
+    border-radius: 8px;
+    border: 1px solid #27272a;
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    max-height: calc(100vh - 230px);
+  }
+  .column-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #27272a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13px;
+    color: #e4e4e7;
+  }
+  .column-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .column-icon {
+    font-size: 14px;
+  }
+  .column-count {
+    background: #18181b;
+    color: #71717a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+  }
+  .column-add {
+    color: #71717a;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 4px;
+  }
+  .column-add:hover {
+    color: #e4e4e7;
+  }
+  .cards {
+    padding: 12px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  /* Cards */
+  .card {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .card:hover {
+    border-color: #3f3f46;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .card-priority {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+  }
+  .card-priority.high { background: #ef4444; }
+  .card-priority.medium { background: #f97316; }
+  .card-priority.low { background: #22c55e; }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.4;
+    color: #fafafa;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .card-desc {
+    font-size: 12px;
+    color: #a1a1aa;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .card-tag.project {
+    background: #1e3a5f;
+    color: #60a5fa;
+  }
+  .card-tag.id {
+    background: #18181b;
+    color: #71717a;
+    font-family: 'SF Mono', 'Monaco', monospace;
+    border: 1px solid #27272a;
+  }
+  .card-time {
+    font-size: 11px;
+    color: #52525b;
+    margin-left: auto;
+  }
+  
+  /* Projects view */
+  .projects-area {
+    padding: 32px;
+    overflow-y: auto;
+    height: calc(100vh - 140px);
+  }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 20px;
+    max-width: 1400px;
+  }
+  .project-card {
+    background: #0f0f10;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--project-color);
+  }
+  .project-card:hover {
+    border-color: #3f3f46;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .project-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .project-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fafafa;
+    margin-bottom: 4px;
+  }
+  .project-status {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .project-status.active {
+    background: #1a3a1a;
+    color: #22c55e;
+  }
+  .project-status.planning {
+    background: #4d3800;
+    color: #f0883e;
+  }
+  .project-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #a1a1aa;
+    margin-bottom: 16px;
+  }
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .stack-tag {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #18181b;
+    color: #a1a1aa;
+    border: 1px solid #27272a;
+  }
+  .project-links {
+    display: flex;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid #27272a;
+  }
+  .project-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #71717a;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .project-link:hover {
+    color: #e4e4e7;
+    background: #18181b;
+  }
+  .project-repos {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #27272a;
+  }
+  .project-repos-title {
+    font-size: 11px;
+    color: #71717a;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .repo-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #a1a1aa;
+    padding: 4px 0;
+  }
+  .repo-item span {
+    font-family: 'SF Mono', 'Monaco', monospace;
+  }
+  
+  /* Activity sidebar */
+  .activity-sidebar {
+    background: #09090b;
+    border-left: 1px solid #27272a;
+    padding: 24px 20px;
+    overflow-y: auto;
+  }
+  .activity-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .activity-item {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .activity-icon {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .activity-icon.completed { color: #22c55e; }
+  .activity-icon.created { color: #3b82f6; }
+  .activity-icon.moved { color: #a78bfa; }
+  .activity-icon.deleted { color: #ef4444; }
+  .activity-content {
+    flex: 1;
+  }
+  .activity-user {
+    color: #e4e4e7;
+    font-weight: 500;
+  }
+  .activity-action {
+    color: #a1a1aa;
+  }
+  .activity-target {
+    color: #e4e4e7;
+  }
+  .activity-time {
+    color: #52525b;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #52525b;
+  }
+  .empty-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+  }
+  .empty-text {
+    font-size: 13px;
+  }
+  
+  /* Mobile responsive */
+  @media (max-width: 768px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    
+    .activity-sidebar {
+      display: none;
+    }
+    
+    .board-area {
+      padding: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .board {
+      grid-template-columns: repeat(5, 280px);
+      gap: 12px;
+    }
+    
+    .header {
+      padding: 20px 16px;
+    }
+    
+    .stats-row {
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    
+    .stat-value {
+      font-size: 28px;
+    }
+    
+    .topnav {
+      padding: 12px 16px;
+      gap: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .topnav-item {
+      font-size: 13px;
+      padding: 6px 10px;
+      white-space: nowrap;
+    }
+    
+    .modal {
+      max-width: 95%;
+      margin: 20px;
+    }
+    
+    .modal-header {
+      padding: 20px;
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+  }
+  
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+  }
+  
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active {
+    display: flex;
+  }
+  .modal {
+    background: #0f0f10;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    max-width: 700px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-header {
+    padding: 24px;
+    border-bottom: 1px solid #27272a;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .modal-title-section {
+    flex: 1;
+  }
+  .modal-id {
+    font-size: 11px;
+    color: #71717a;
+    font-family: monospace;
+    margin-bottom: 8px;
+  }
+  .modal-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fafafa;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .modal-close {
+    background: #18181b;
+    border: 1px solid #27272a;
+    color: #a1a1aa;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .modal-close:hover {
+    background: #27272a;
+    color: #e4e4e7;
+  }
+  .modal-body {
+    padding: 24px;
+  }
+  .modal-section {
+    margin-bottom: 24px;
+  }
+  .modal-section:last-child {
+    margin-bottom: 0;
+  }
+  .modal-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  .modal-description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #e4e4e7;
+  }
+  /* Markdown styles */
+  .modal-description h1,
+  .modal-description h2,
+  .modal-description h3,
+  .modal-description h4 {
+    margin: 16px 0 8px;
+    font-weight: 600;
+    color: #fafafa;
+  }
+  .modal-description h1 { font-size: 20px; }
+  .modal-description h2 { font-size: 18px; }
+  .modal-description h3 { font-size: 16px; }
+  .modal-description h4 { font-size: 14px; }
+  .modal-description p {
+    margin: 8px 0;
+  }
+  .modal-description code {
+    background: #18181b;
+    border: 1px solid #27272a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    color: #e879f9;
+  }
+  .modal-description pre {
+    background: #18181b;
+    border: 1px solid #27272a;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  .modal-description pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e4e4e7;
+  }
+  .modal-description ul,
+  .modal-description ol {
+    margin: 8px 0;
+    padding-left: 24px;
+  }
+  .modal-description li {
+    margin: 4px 0;
+  }
+  .modal-description blockquote {
+    border-left: 3px solid #3b82f6;
+    padding-left: 12px;
+    margin: 12px 0;
+    color: #a1a1aa;
+    font-style: italic;
+  }
+  .modal-description a {
+    color: #3b82f6;
+    text-decoration: none;
+  }
+  .modal-description a:hover {
+    text-decoration: underline;
+  }
+  .modal-description table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+  }
+  .modal-description th,
+  .modal-description td {
+    border: 1px solid #27272a;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .modal-description th {
+    background: #18181b;
+    font-weight: 600;
+  }
+  .modal-description hr {
+    border: none;
+    border-top: 1px solid #27272a;
+    margin: 16px 0;
+  }
+  .modal-description input[type="checkbox"] {
+    margin-right: 6px;
+  }
+  .modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .modal-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .modal-meta-label {
+    font-size: 11px;
+    color: #71717a;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .modal-meta-value {
+    font-size: 13px;
+    color: #e4e4e7;
+  }
+  .modal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal-tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .modal-tag.project {
+    background: #1e3a5f;
+    color: #60a5fa;
+  }
+  .modal-tag.priority-high {
+    background: #5c2121;
+    color: #f85149;
+  }
+  .modal-tag.priority-medium {
+    background: #4d3800;
+    color: #f0883e;
+  }
+  .modal-tag.priority-low {
+    background: #1a3a1a;
+    color: #3fb950;
+  }
+  .modal-tag.status {
+    background: #18181b;
+    color: #a1a1aa;
+    border: 1px solid #27272a;
+  }
+  .modal-dates {
+    font-size: 12px;
+    color: #71717a;
+    display: flex;
+    gap: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="topnav">
+  <a href="/" class="topnav-item" data-view="tasks">
+    <span>📋</span>
+    <span>Tasks</span>
+  </a>
+  <a href="/mission-control" class="topnav-item" data-view="mission-control">
+    <span>⚡</span>
+    <span>Mission Control</span>
+  </a>
+  <a href="/projects" class="topnav-item" data-view="projects">
+    <span>📁</span>
+    <span>Projects</span>
+  </a>
+  <a href="/memory" class="topnav-item" data-view="memory">
+    <span>🧠</span>
+    <span>Memory</span>
+  </a>
+  <a href="/captures" class="topnav-item" data-view="captures">
+    <span>📸</span>
+    <span>Captures</span>
+  </a>
+  <a href="/docs" class="topnav-item" data-view="docs">
+    <span>📄</span>
+    <span>Docs</span>
+  </a>
+  <a href="/people" class="topnav-item" data-view="people">
+    <span>👥</span>
+    <span>People</span>
+  </a>
+  <div class="topnav-right">
+    <div id="connection-status" class="connection-status disconnected">🔴 Offline</div>
+    <div class="topnav-user">Chris</div>
+  </div>
+</div>
+
+<!-- Tasks View (Kanban Board) -->
+<div class="view" id="view-tasks">
+  <div class="header">
+    <div class="stats-row" id="stats-row">
+      <!-- Stats injected by JS -->
+    </div>
+    <div class="toolbar">
+      <button class="btn primary">
+        <span>+</span>
+        <span>New task</span>
+      </button>
+      <div class="filter-tag active">All projects</div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div class="board-area">
+      <div class="board" id="board">
+        <!-- Columns injected by JS -->
+      </div>
+    </div>
+    
+    <div class="activity-sidebar">
+      <div class="activity-header">Activity</div>
+      <div class="activity-list" id="activity-list">
+        <!-- Activity items injected by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Projects View -->
+<div class="view" id="view-projects">
+  <div class="header">
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-value active" id="projects-active-count">0</div>
+        <div class="stat-label">Active</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value total" id="projects-total-count">0</div>
+        <div class="stat-label">Total Projects</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary">
+        <span>+</span>
+        <span>New project</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="projects-area">
+    <div class="projects-grid" id="projects-grid">
+      <!-- Project cards injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Placeholder Views -->
+<div class="view" id="view-mission-control">
+  <div class="empty" style="padding-top: 120px;">
+    <div class="empty-icon">⚡</div>
+    <div class="empty-text">Mission Control view coming soon</div>
+  </div>
+</div>
+
+<div class="view" id="view-memory">
+  <div class="empty" style="padding-top: 120px;">
+    <div class="empty-icon">🧠</div>
+    <div class="empty-text">Memory view coming soon</div>
+  </div>
+</div>
+
+<div class="view" id="view-captures">
+  <div class="empty" style="padding-top: 120px;">
+    <div class="empty-icon">📸</div>
+    <div class="empty-text">Captures view coming soon</div>
+  </div>
+</div>
+
+<div class="view" id="view-docs">
+  <div class="empty" style="padding-top: 120px;">
+    <div class="empty-icon">📄</div>
+    <div class="empty-text">Docs view coming soon</div>
+  </div>
+</div>
+
+<div class="view" id="view-people">
+  <div class="empty" style="padding-top: 120px;">
+    <div class="empty-icon">👥</div>
+    <div class="empty-text">People view coming soon</div>
+  </div>
+</div>
+
+<script>
+// Data injected by dabot
+const TICKETS_DATA = %%TICKETS_JSON%%;
+const PROJECTS_DATA = %%PROJECTS_JSON%%;
+const INITIAL_PATH = %%INITIAL_PATH%%;
+
+// Route mapping
+const ROUTE_MAP = {
+  '/': 'tasks',
+  '/mission-control': 'mission-control',
+  '/projects': 'projects',
+  '/memory': 'memory',
+  '/captures': 'captures',
+  '/docs': 'docs',
+  '/people': 'people'
+};
+
+const VIEW_TO_ROUTE = {
+  'mission-control': '/mission-control',
+  'tasks': '/',
+  'projects': '/projects',
+  'memory': '/memory',
+  'captures': '/captures',
+  'docs': '/docs',
+  'people': '/people'
+};
+
+// View management
+let currentView = 'tasks';
+
+function pathToView(path) {
+  return ROUTE_MAP[path] || 'tasks';
+}
+
+function switchView(viewName, updateUrl = true) {
+  // Update navigation
+  document.querySelectorAll('.topnav-item').forEach(item => {
+    if (item.dataset.view === viewName) {
+      item.classList.add('active');
+    } else {
+      item.classList.remove('active');
+    }
+  });
+  
+  // Update views
+  document.querySelectorAll('.view').forEach(view => {
+    view.classList.remove('active');
+  });
+  document.getElementById('view-' + viewName).classList.add('active');
+  
+  currentView = viewName;
+  
+  // Update URL if requested
+  if (updateUrl) {
+    const newPath = VIEW_TO_ROUTE[viewName] || '/';
+    history.pushState({ view: viewName }, '', newPath);
+  }
+}
+
+// Navigation click handlers
+document.querySelectorAll('.topnav-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.preventDefault();
+    const view = item.dataset.view;
+    if (view) {
+      switchView(view, true);
+    }
+  });
+});
+
+// Handle browser back/forward
+window.addEventListener('popstate', (e) => {
+  const view = e.state?.view || pathToView(window.location.pathname);
+  switchView(view, false);
+});
+
+// Time formatting
+function timeAgo(dateStr) {
+  const now = new Date();
+  const d = new Date(dateStr);
+  const diffMs = now - d;
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return days + 'd ago';
+  return Math.floor(days / 7) + 'w ago';
+}
+
+// Render task card
+function renderCard(t) {
+  const priorityClass = t.priority || 'medium';
+  return `
+    <div class="card" data-id="${t.id}" onclick="openTicketModal('${t.id}')">
+      <div class="card-title">
+        <span class="card-priority ${priorityClass}"></span>
+        <span>${t.title}</span>
+      </div>
+      ${t.description ? `<div class="card-desc">${t.description}</div>` : ''}
+      <div class="card-footer">
+        <span class="card-tag id">${t.id}</span>
+        <span class="card-tag project">${t.project || 'general'}</span>
+        <span class="card-time">${timeAgo(t.updatedAt || t.createdAt)}</span>
+      </div>
+    </div>
+  `;
+}
+
+// Render column
+function renderColumn(status, title, icon) {
+  return `
+    <div class="column">
+      <div class="column-header">
+        <div class="column-title">
+          <span class="column-icon">${icon}</span>
+          <span>${title}</span>
+        </div>
+        <span class="column-count" id="count-${status}">0</span>
+      </div>
+      <div class="cards" id="col-${status}"></div>
+    </div>
+  `;
+}
+
+// Render tasks view
+function renderTasks(data) {
+  const tickets = data.tickets || [];
+  const activity = data.activity || [];
+  
+  // Group tickets by status
+  const groups = {
+    'backlog': [],
+    'groomed': [],
+    'todo': [],
+    'in-progress': [],
+    'done': []
+  };
+  
+  tickets.forEach(t => {
+    const s = t.status || 'backlog';
+    if (groups[s]) groups[s].push(t);
+  });
+  
+  // Sort each group by createdAt descending (newest first)
+  Object.keys(groups).forEach(status => {
+    groups[status].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  });
+  
+  // Render board columns
+  const board = document.getElementById('board');
+  board.innerHTML = `
+    ${renderColumn('backlog', 'Backlog', '📦')}
+    ${renderColumn('groomed', 'Groomed', '✍️')}
+    ${renderColumn('todo', 'Todo', '📋')}
+    ${renderColumn('in-progress', 'In Progress', '⚡')}
+    ${renderColumn('done', 'Done', '✅')}
+  `;
+  
+  // Fill columns with cards
+  Object.keys(groups).forEach(status => {
+    const col = document.getElementById('col-' + status);
+    const count = document.getElementById('count-' + status);
+    count.textContent = groups[status].length;
+    
+    if (groups[status].length === 0) {
+      col.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No tasks</div></div>';
+    } else {
+      col.innerHTML = groups[status].map(renderCard).join('');
+    }
+  });
+  
+  // Calculate stats
+  const total = tickets.length;
+  const notStarted = groups.backlog.length + groups.groomed.length;
+  const activeCount = groups.todo.length + groups['in-progress'].length;
+  const doneCount = groups.done.length;
+  const completion = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  
+  // Render stats
+  const statsRow = document.getElementById('stats-row');
+  statsRow.innerHTML = `
+    <div class="stat-box">
+      <div class="stat-value todo">${notStarted}</div>
+      <div class="stat-label">Not Started</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value active">${activeCount}</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value total">${total}</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value completion">${completion}%</div>
+      <div class="stat-label">Completion</div>
+    </div>
+  `;
+  
+  // Render activity feed
+  const activityList = document.getElementById('activity-list');
+  if (activity.length === 0) {
+    activityList.innerHTML = '<div class="empty"><div class="empty-text">No recent activity</div></div>';
+  } else {
+    activityList.innerHTML = activity.slice(0, 20).map(a => {
+      const iconClass = a.type || 'created';
+      const icon = {
+        'completed': '●',
+        'created': '●',
+        'moved': '●',
+        'deleted': '●'
+      }[a.type] || '●';
+      
+      return `
+        <div class="activity-item">
+          <div class="activity-icon ${iconClass}">${icon}</div>
+          <div class="activity-content">
+            <div>
+              <span class="activity-user">${a.user || 'dabot'}</span>
+              <span class="activity-action"> ${a.action}</span>
+              ${a.target ? `<span class="activity-target"> ${a.target}</span>` : ''}
+            </div>
+            <div class="activity-time">${timeAgo(a.timestamp)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+// Render projects view
+function renderProjects(data) {
+  const projects = data.projects || [];
+  
+  // Update stats
+  const activeCount = projects.filter(p => p.status === 'active').length;
+  document.getElementById('projects-active-count').textContent = activeCount;
+  document.getElementById('projects-total-count').textContent = projects.length;
+  
+  // Render project cards
+  const grid = document.getElementById('projects-grid');
+  if (projects.length === 0) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">📁</div><div class="empty-text">No projects</div></div>';
+  } else {
+    grid.innerHTML = projects.map(p => {
+      const statusClass = p.status || 'planning';
+      const color = p.color || '#71717a';
+      
+      return `
+        <div class="project-card" style="--project-color: ${color}">
+          <div class="project-header">
+            <div>
+              <div class="project-name">${p.name}</div>
+            </div>
+            <span class="project-status ${statusClass}">${p.status}</span>
+          </div>
+          
+          <div class="project-desc">${p.description}</div>
+          
+          <div class="project-stack">
+            ${p.stack.map(tech => `<span class="stack-tag">${tech}</span>`).join('')}
+          </div>
+          
+          <div class="project-links">
+            ${p.links.github ? `<a href="${p.links.github}" class="project-link" target="_blank">🔗 GitHub</a>` : ''}
+            ${p.links.live ? `<a href="${p.links.live}" class="project-link" target="_blank">🌐 Live</a>` : ''}
+            ${p.links.vercel ? `<span class="project-link">▲ ${p.links.vercel}</span>` : ''}
+            ${p.links.expo ? `<span class="project-link">◯ ${p.links.expo}</span>` : ''}
+          </div>
+          
+          ${p.repos && p.repos.length > 0 ? `
+            <div class="project-repos">
+              <div class="project-repos-title">Repositories</div>
+              ${p.repos.map(r => `
+                <div class="repo-item">
+                  <span>📦</span>
+                  <span>${r.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+// Initialize
+renderTasks(TICKETS_DATA);
+renderProjects(PROJECTS_DATA);
+
+// WebSocket connection for real-time updates
+let ws = null;
+let reconnectTimeout = null;
+
+function connectWebSocket() {
+  // Dynamic WebSocket URL based on current location
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsHost = window.location.host;  // hostname + port
+  const wsUrl = `${wsProtocol}//${wsHost}`;
+  
+  console.log('🔌 Connecting to WebSocket:', wsUrl);
+  
+  try {
+    ws = new WebSocket(wsUrl);
+    
+    ws.onopen = () => {
+      console.log('🔌 Connected to Mission Control WebSocket');
+      updateConnectionStatus('connected');
+      // Send ping every 30s to keep connection alive
+      if (ws._pingInterval) clearInterval(ws._pingInterval);
+      ws._pingInterval = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'ping' }));
+        }
+      }, 30000);
+    };
+    
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        console.log('📨 Received:', msg.type);
+        
+        if (msg.type === 'tickets_update') {
+          // Update local data
+          TICKETS_DATA.tickets = msg.tickets;
+          TICKETS_DATA.activity = msg.activity;
+          
+          // Re-render current view
+          if (currentView === 'tasks') {
+            renderTasks();
+          }
+          
+          console.log('✅ Tickets updated in real-time');
+        } else if (msg.type === 'pong') {
+          console.log('💓 Heartbeat');
+        }
+      } catch (e) {
+        console.error('Error processing message:', e);
+      }
+    };
+    
+    ws.onerror = (error) => {
+      console.error('❌ WebSocket error:', error);
+      updateConnectionStatus('error');
+    };
+    
+    ws.onclose = () => {
+      console.log('❌ WebSocket disconnected');
+      updateConnectionStatus('disconnected');
+      
+      // Attempt reconnect after 3 seconds
+      if (reconnectTimeout) clearTimeout(reconnectTimeout);
+      reconnectTimeout = setTimeout(() => {
+        console.log('🔄 Attempting to reconnect...');
+        connectWebSocket();
+      }, 3000);
+      
+      // Clear ping interval
+      if (ws._pingInterval) {
+        clearInterval(ws._pingInterval);
+        ws._pingInterval = null;
+      }
+    };
+  } catch (e) {
+    console.error('Failed to create WebSocket:', e);
+    updateConnectionStatus('error');
+  }
+}
+
+function updateConnectionStatus(status) {
+  const indicator = document.getElementById('connection-status');
+  if (!indicator) return;
+  
+  indicator.className = 'connection-status ' + status;
+  
+  const statusText = {
+    'connected': '🟢 Live',
+    'disconnected': '🔴 Offline',
+    'error': '🟡 Error'
+  };
+  
+  indicator.textContent = statusText[status] || '';
+}
+
+// Connect on page load
+connectWebSocket();
+
+// Route to initial view based on URL
+const initialView = pathToView(INITIAL_PATH);
+switchView(initialView, false);
+// Set initial history state
+history.replaceState({ view: initialView }, '', INITIAL_PATH);
+</script>
+
+<!-- Ticket Detail Modal -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-section">
+        <div class="modal-id" id="modalId"></div>
+        <div class="modal-title" id="modalTitle"></div>
+      </div>
+      <button class="modal-close" onclick="closeTicketModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Description</div>
+        <div class="modal-description" id="modalDescription"></div>
+      </div>
+      
+      <div class="modal-section">
+        <div class="modal-section-title">Details</div>
+        <div class="modal-tags" id="modalTags"></div>
+      </div>
+      
+      <div class="modal-section">
+        <div class="modal-section-title">Metadata</div>
+        <div class="modal-meta" id="modalMeta"></div>
+      </div>
+      
+      <div class="modal-section">
+        <div class="modal-dates" id="modalDates"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Markdown rendering function
+function renderMarkdown(text) {
+  if (!text) return 'No description provided.';
+  
+  // Parse markdown with marked
+  const rawHtml = marked.parse(text, {
+    breaks: true,  // GFM line breaks
+    gfm: true,     // GitHub Flavored Markdown
+    headerIds: false,
+    mangle: false
+  });
+  
+  // Sanitize to prevent XSS
+  const cleanHtml = DOMPurify.sanitize(rawHtml, {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 's', 'code', 'pre', 'a', 'ul', 'ol', 'li', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr', 'input'],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'type', 'checked', 'disabled']
+  });
+  
+  return cleanHtml;
+}
+
+// Modal functions
+function openTicketModal(ticketId) {
+  const ticket = TICKETS_DATA.tickets.find(t => t.id === ticketId);
+  if (!ticket) return;
+  
+  // Populate modal
+  document.getElementById('modalId').textContent = ticket.id;
+  document.getElementById('modalTitle').innerHTML = `
+    <span class="card-priority ${ticket.priority || 'medium'}"></span>
+    <span>${ticket.title}</span>
+  `;
+  document.getElementById('modalDescription').innerHTML = renderMarkdown(ticket.description);
+  
+  // Tags
+  const tagsHtml = `
+    <span class="modal-tag status">${ticket.status || 'backlog'}</span>
+    <span class="modal-tag priority-${ticket.priority || 'medium'}">${ticket.priority || 'medium'} priority</span>
+    <span class="modal-tag project">${ticket.project || 'general'}</span>
+  `;
+  document.getElementById('modalTags').innerHTML = tagsHtml;
+  
+  // Meta
+  const metaHtml = `
+    <div class="modal-meta-item">
+      <div class="modal-meta-label">Project</div>
+      <div class="modal-meta-value">${ticket.project || 'General'}</div>
+    </div>
+    <div class="modal-meta-item">
+      <div class="modal-meta-label">Status</div>
+      <div class="modal-meta-value">${ticket.status || 'backlog'}</div>
+    </div>
+    <div class="modal-meta-item">
+      <div class="modal-meta-label">Priority</div>
+      <div class="modal-meta-value">${ticket.priority || 'medium'}</div>
+    </div>
+  `;
+  document.getElementById('modalMeta').innerHTML = metaHtml;
+  
+  // Dates
+  const created = new Date(ticket.createdAt);
+  const updated = new Date(ticket.updatedAt);
+  const datesHtml = `
+    <div>Created: ${created.toLocaleString()}</div>
+    <div>Updated: ${updated.toLocaleString()}</div>
+  `;
+  document.getElementById('modalDates').innerHTML = datesHtml;
+  
+  // Show modal
+  document.getElementById('ticketModal').classList.add('active');
+}
+
+function closeTicketModal() {
+  document.getElementById('ticketModal').classList.remove('active');
+}
+
+// Close on overlay click
+document.getElementById('ticketModal').addEventListener('click', (e) => {
+  if (e.target.id === 'ticketModal') {
+    closeTicketModal();
+  }
+});
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeTicketModal();
+  }
+});
+</script>
+</body>
+</html>

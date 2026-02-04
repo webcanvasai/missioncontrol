@@ -1,0 +1,505 @@
+{
+  "tickets": [
+    {
+      "id": "TICK-001",
+      "title": "Fix image caching in Grapevine FollowedJobCard",
+      "description": "**Problem:**\nFollowedJobCard.tsx imports Image from 'react-native' instead of 'expo-image', causing poor caching performance and unnecessary re-downloads of business photos.\n\n**Solution:**\nReplace the import statement and use expo-image's Image component which provides automatic caching, better memory management, and prefetching capabilities.\n\n**Technical Details:**\n- File: app/src/components/FollowedJobCard.tsx (line ~import)\n- Change: `import { Image } from 'react-native'` \u2192 `import { Image } from 'expo-image'`\n- Verify props compatibility (expo-image uses `source` and `contentFit` props)\n\n**Acceptance Criteria:**\n- [ ] Import changed from react-native to expo-image\n- [ ] Image component renders correctly\n- [ ] Photos load from cache on subsequent views\n- [ ] No console warnings or errors\n- [ ] Tested on iOS and Android\n\n**Related:**\n- Similar pattern already used in useSwipePlaces hook\n- Consider adding Image.prefetch() for followed business photos",
+      "project": "Grapevine",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-02T04:54:00Z",
+      "updatedAt": "2026-02-03T12:12:00Z"
+    },
+    {
+      "id": "TICK-002",
+      "title": "[Research] Mission Control Feature Design",
+      "description": "Research best practices from Linear, Notion, Height + AI-native task management patterns. Document findings and propose feature roadmap.",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "high",
+      "createdAt": "2026-02-03T01:53:00Z",
+      "updatedAt": "2026-02-04T04:42:00Z"
+    },
+    {
+      "id": "TICK-003",
+      "title": "Add keyboard shortcuts to Mission Control",
+      "description": "**Problem:**\nMission Control has no keyboard shortcuts, forcing users to click for all navigation and actions. This slows down power users who prefer keyboard-first workflows.\n\n**Solution:**\nImplement global keyboard shortcuts inspired by Linear: Cmd+K for command palette, N for new task, / for search, arrow keys for navigation.\n\n**Key Shortcuts:**\n- `Cmd/Ctrl + K` - Open command palette\n- `N` - New task (when not typing)\n- `/` - Focus search\n- `Esc` - Close modals/panels\n- `G then P` - Go to Projects\n- `G then T` - Go to Tasks\n- `1-5` - Jump to swim lane columns\n\n**Technical Implementation:**\n- Add event listener for keydown on document\n- Check for modifier keys (Cmd/Ctrl)\n- Ignore when typing in inputs\n- Prevent default browser shortcuts where appropriate\n- Show keyboard hint overlay (press ? to show shortcuts)\n\n**Acceptance Criteria:**\n- [ ] All listed shortcuts work\n- [ ] Shortcuts disabled when typing in text fields\n- [ ] Visual feedback when shortcuts trigger\n- [ ] Help overlay shows all shortcuts (press ?)\n- [ ] Works on Mac (Cmd) and PC (Ctrl)\n- [ ] No conflicts with browser shortcuts\n\n**References:**\n- Linear shortcuts: https://linear.app/shortcuts\n- GitHub shortcuts: https://docs.github.com/en/get-started/using-github/keyboard-shortcuts",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:12:00Z"
+    },
+    {
+      "id": "TICK-004",
+      "title": "Build command palette (Cmd+K)",
+      "description": "**Problem:**\nNo universal search/action interface. Users can't quickly find tasks, switch views, or execute commands without clicking through menus.\n\n**Solution:**\nBuild Cmd+K command palette (like Linear, VS Code, Raycast) for universal search and quick actions.\n\n**Features:**\n- **Search everything:** Tasks, projects, docs, memory files\n- **Quick actions:** Create task, switch view, filter by project\n- **Fuzzy matching:** Type partial matches (e.g., \"mc\" finds \"Mission Control\")\n- **Keyboard navigation:** Arrow keys + Enter\n- **Recent items:** Show recently accessed tasks/views\n\n**Technical Implementation:**\n- Modal overlay with search input\n- Debounced search (200ms) across all data sources\n- Fuzzy search library (e.g., fuse.js)\n- Command registry for actions\n- State management for search results\n- Keyboard event handlers\n\n**UI Design:**\n- Dark modal with blur backdrop\n- Search input at top\n- Results grouped by type (Tasks, Projects, Actions)\n- Show keyboard shortcuts for each result\n- Highlight matched characters\n\n**Acceptance Criteria:**\n- [ ] Cmd+K opens/closes palette\n- [ ] Search finds tasks by ID, title, description\n- [ ] Search finds projects by name\n- [ ] Quick actions work (create task, switch view, etc.)\n- [ ] Keyboard navigation (up/down/enter)\n- [ ] Esc closes palette\n- [ ] Results update as you type (<300ms)\n- [ ] Mobile responsive (tap to open)",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:12:00Z"
+    },
+    {
+      "id": "TICK-005",
+      "title": "Task metadata schema for AI context",
+      "description": "**Problem:**\nCurrent task schema is minimal (title, description, status). AI agents need richer context to understand tasks, suggest breakdowns, and identify dependencies.\n\n**Solution:**\nExtend task metadata with AI-friendly fields: context (why), dependencies, acceptance criteria, related docs/memory.\n\n**New Fields:**\n```json\n{\n  \"context\": \"Why we're doing this, user value, business goal\",\n  \"dependencies\": [\"TICK-123\", \"TICK-456\"],\n  \"acceptanceCriteria\": [\"Criterion 1\", \"Criterion 2\"],\n  \"relatedDocs\": [\"memory/2026-02-03.md\", \"ARCHITECTURE.md\"],\n  \"estimatedEffort\": \"3-5 story points\",\n  \"tags\": [\"frontend\", \"urgent\", \"refactor\"]\n}\n```\n\n**Benefits for AI:**\n- **Context** helps agents understand purpose\n- **Dependencies** enable smart task ordering\n- **Acceptance criteria** clarify definition of done\n- **Related docs** provide background knowledge\n- **Tags** enable categorization and filtering\n\n**Migration:**\n- Add fields to tickets.json schema\n- Backfill existing tickets (optional fields)\n- Update UI to show new metadata\n- Update enrichment pipeline to populate fields\n\n**Acceptance Criteria:**\n- [ ] New fields added to schema\n- [ ] Existing tickets still load correctly\n- [ ] Modal shows new metadata fields\n- [ ] Can edit metadata in UI\n- [ ] Enrichment pipeline populates fields\n- [ ] No breaking changes to existing code",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:12:00Z"
+    },
+    {
+      "id": "TICK-006",
+      "title": "Obsidian bidirectional linking integration",
+      "description": "**Problem:**\nTasks and docs are disconnected. Can't link tasks to relevant Obsidian notes for context, or see which tasks relate to a note.\n\n**Solution:**\nEnable [[wiki-style]] bidirectional linking between Mission Control tasks and Obsidian vault notes. Auto-sync mentions.\n\n**Features:**\n- **In tasks:** `[[memory/2026-02-03]]` links to Obsidian note\n- **In Obsidian:** `[[TICK-024]]` links to Mission Control task\n- **Backlinks:** Show which tasks mention a note, and vice versa\n- **Graph view:** Visualize task-note connections\n- **Quick insert:** Cmd+K to search and link notes\n\n**Technical Implementation:**\n- Parse [[wikilinks]] in task descriptions\n- Resolve to Obsidian vault files (`~/Kolenko/`)\n- Track backlinks in metadata\n- Obsidian plugin or file watcher for bidirectional sync\n- Generate graph data for visualization\n\n**Use Cases:**\n- Link research task to research notes\n- Link bug to decision log that caused it\n- See all tasks related to a project architecture doc\n- Navigate between tasks and their context\n\n**Acceptance Criteria:**\n- [ ] [[wikilinks]] work in task descriptions\n- [ ] Clicking link opens Obsidian note (if obsidian:// protocol works)\n- [ ] Backlinks shown in task modal\n- [ ] Graph view shows task-note connections\n- [ ] Works with existing vault structure\n- [ ] No file conflicts or sync issues",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:13:00Z"
+    },
+    {
+      "id": "TICK-007",
+      "title": "Activity timeline with filters",
+      "description": "**Problem:**\nCurrent activity feed shows recent actions but can't filter, search history, or export activity logs. Hard to track what happened over time.\n\n**Solution:**\nEnhanced activity timeline with filters (project/user/type), search, date range, and export capabilities.\n\n**New Features:**\n- **Filters:**\n  - By project (Mission Control, Optrader, Grapevine)\n  - By user (dabot, Chris, specific agents)\n  - By type (created, completed, moved, deleted, groomed)\n  - By date range (today, this week, custom range)\n\n- **Search:** Find specific activities by keyword\n- **Export:** Download as CSV or JSON\n- **Details:** Click activity to see full context\n- **Agent actions:** Show what AI agents did automatically\n\n**UI Enhancements:**\n- Collapsible activity items for long lists\n- Pagination or infinite scroll\n- Timeline visualization (day markers)\n- Quick filters at top (Today, Week, Month, All)\n\n**Use Cases:**\n- \"What tasks did I complete this week?\"\n- \"When was TICK-024 created?\"\n- \"Show me all tasks moved to Done today\"\n- \"What did the email agent do automatically?\"\n\n**Acceptance Criteria:**\n- [ ] Can filter by project/user/type/date\n- [ ] Search finds activities by keyword\n- [ ] Export to CSV works\n- [ ] Shows agent activities\n- [ ] Performance good with 100+ activities\n- [ ] Mobile responsive",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:13:00Z"
+    },
+    {
+      "id": "TICK-008",
+      "title": "Docs/knowledge base view",
+      "description": "**Problem:**\nDocumentation scattered across README files, Obsidian vault, and workspace. No unified view to browse and search docs.\n\n**Solution:**\nDedicated Docs view showing Obsidian vault structure, READMEs, decision logs, and project docs. Quick access from Mission Control.\n\n**Content Sources:**\n- Obsidian vault (`~/Kolenko/`)\n- Project READMEs (Optrader, Grapevine, 1099w9)\n- Workspace docs (AGENTS.md, TOOLS.md, etc.)\n- Architecture docs\n- Decision logs\n\n**Features:**\n- Tree view of vault folders\n- Recent docs list\n- Search across all docs\n- Quick links to project docs\n- Markdown preview\n- Link to open in Obsidian\n\n**UI Layout:**\n- Left sidebar: Folder tree\n- Main area: Doc preview\n- Right sidebar: Related tasks (bidirectional links)\n- Top bar: Search and filters\n\n**Acceptance Criteria:**\n- [ ] Shows Obsidian vault structure\n- [ ] Can navigate folders\n- [ ] Markdown preview works\n- [ ] Search finds docs by content\n- [ ] Links to related tasks\n- [ ] \"Open in Obsidian\" button works",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:14:00Z"
+    },
+    {
+      "id": "TICK-009",
+      "title": "Memory view with search",
+      "description": "**Problem:**\nMemory files (MEMORY.md + daily logs) are plain files. Hard to search, visualize trends, or find past context quickly.\n\n**Solution:**\nMemory view with semantic search, date range filters, tag cloud, and task linking.\n\n**Features:**\n- **Timeline view:** Daily memory files chronologically\n- **Semantic search:** Find by meaning, not just keywords\n- **Date filters:** Today, This Week, This Month, Custom Range\n- **Tag cloud:** Visualize frequently mentioned topics\n- **Related tasks:** Show tasks created from memory entries\n\n**Search Types:**\n- Full-text: \"Grapevine deployment\"\n- Semantic: \"times I fixed bugs\" (finds related entries)\n- Date: \"February 2026\"\n- Tag: #decision #bug #feature\n\n**Visualization:**\n- Activity heatmap (which days had most entries)\n- Word cloud (frequently mentioned terms)\n- Timeline with key events highlighted\n\n**Acceptance Criteria:**\n- [ ] Shows MEMORY.md + daily logs\n- [ ] Semantic search works (memory_search tool)\n- [ ] Date range filters work\n- [ ] Tag cloud visualization\n- [ ] Link memory entries to tasks\n- [ ] Mobile responsive",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:14:00Z"
+    },
+    {
+      "id": "TICK-010",
+      "title": "Captures view for screenshots/media",
+      "description": "**Problem:**\nScreenshots, images, and media scattered across devices. No central gallery or way to link captures to tasks.\n\n**Solution:**\nCaptures view: gallery of screenshots from nodes, browser snapshots, and media files. Link to tasks/docs.\n\n**Features:**\n- Gallery grid view of all captures\n- Metadata: timestamp, source (node/browser), tags\n- Link capture to task or doc\n- Search by date, tag, or OCR text\n- Thumbnail preview + full view\n- Delete/archive old captures\n\n**Sources:**\n- Node camera snaps\n- Node screen recordings\n- Browser screenshots (from browser tool)\n- Manually uploaded images\n\n**Acceptance Criteria:**\n- [ ] Shows all captures in gallery\n- [ ] Can link to tasks/docs\n- [ ] Search and filter works\n- [ ] Preview + fullscreen view\n- [ ] Delete/archive functionality\n- [ ] Mobile responsive",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "low",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-011",
+      "title": "Task dependencies & blocking",
+      "description": "**Problem:**\nTasks have implicit dependencies but no way to express them. Can't mark \"blocked by\" or see dependency chains.\n\n**Solution:**\nAdd dependency relationships between tasks: blockedBy, blocks, relatedTo. Visualize dependency graph, auto-notify when blockers resolve.\n\n**Dependency Types:**\n- **blockedBy:** Can't start until TICK-X is done\n- **blocks:** Other tasks waiting on this\n- **relatedTo:** Connected but not blocking\n\n**Features:**\n- Add dependencies in task modal\n- Visual indicator on blocked tasks (\ud83d\udd12)\n- Dependency graph visualization\n- Notification when blocker resolves\n- Prevent circular dependencies\n- Show dependency chain (A blocks B blocks C)\n\n**UI:**\n- In task modal: \"Blocked by\" section\n- Dependency picker (search tasks)\n- Visual graph of dependencies\n- Warning on circular deps\n\n**Smart Behavior:**\n- Auto-notify: \"TICK-X completed, you can now start TICK-Y\"\n- Sort todo by unblocked tasks first\n- Suggest breaking down long dep chains\n\n**Acceptance Criteria:**\n- [ ] Can add/remove dependencies\n- [ ] Blocked tasks show \ud83d\udd12 indicator\n- [ ] Dependency graph visualizes relationships\n- [ ] Notifications when blockers resolve\n- [ ] Prevents circular dependencies\n- [ ] Works with drag-and-drop (preserves deps)",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:14:00Z"
+    },
+    {
+      "id": "TICK-012",
+      "title": "Sprint/milestone planning",
+      "description": "**Problem:**\nNo sprint planning or milestone tracking. Tasks exist in a flat list without time-based organization.\n\n**Solution:**\nSprint/milestone system for grouping tasks, tracking velocity, and planning iterations.\n\n**Features:**\n- Create sprints (2-week iterations)\n- Set sprint goals and capacity\n- Drag tasks into sprint\n- Burndown chart (tasks remaining over time)\n- Velocity tracking (story points per sprint)\n- Milestone markers for releases\n\n**Sprint Planning:**\n- Review backlog\n- Estimate story points\n- Assign to sprint\n- Track commitment vs completion\n\n**Acceptance Criteria:**\n- [ ] Can create/edit sprints\n- [ ] Assign tasks to sprints\n- [ ] Burndown chart visualizes progress\n- [ ] Velocity calculated automatically\n- [ ] Milestone markers work\n- [ ] Historical sprint data retained",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "low",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-013",
+      "title": "AI task suggestions & auto-triage",
+      "description": "**Problem:**\nTask creation is manual and reactive. AI could proactively suggest tasks based on emails, calendar, memory, and project context.\n\n**Solution:**\nBackground agent that analyzes context and suggests relevant tasks: bugs from error logs, features from user feedback, reminders from calendar.\n\n**Suggestion Sources:**\n1. **Emails** - Important TODOs, action items, bugs reported\n2. **Calendar** - Upcoming events needing prep\n3. **Memory** - Decisions requiring follow-up\n4. **GitHub** - Failed builds, new issues, PR feedback\n5. **Vercel/Expo** - Deployment failures\n6. **Code analysis** - TODO comments, deprecated APIs\n\n**Auto-Triage:**\n- Classify as bug/feature/research/infra\n- Suggest priority based on urgency/impact\n- Assign to relevant project\n- Pre-fill description with context\n\n**UI:**\n- \"Suggested Tasks\" section in sidebar\n- Notification badge when new suggestions\n- One-click accept (adds to backlog)\n- Dismiss or edit before accepting\n- Show reasoning (\"Suggested because...\")\n\n**Acceptance Criteria:**\n- [ ] Background agent monitors context sources\n- [ ] Generates 3-5 suggestions per day\n- [ ] Suggestions are relevant (>70% acceptance rate)\n- [ ] Can accept/dismiss suggestions\n- [ ] Accepted suggestions auto-enrich\n- [ ] Shows reasoning for each suggestion",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:12:00Z"
+    },
+    {
+      "id": "TICK-014",
+      "title": "Task templates & quick actions",
+      "description": "**Problem:**\nCreating similar tasks repeatedly requires re-typing common fields. Need templates for common patterns (bug report, feature, research).\n\n**Solution:**\nPredefined templates with boilerplate fields pre-filled. Quick actions for common tasks.\n\n**Templates:**\n1. **Bug Report**\n   - Title: \"[Bug] ...\"\n   - Description template: Steps to reproduce, Expected, Actual\n   - Priority: high\n   - Tags: bug\n\n2. **Feature Request**\n   - Title: \"Add ...\"\n   - Description template: Problem, Solution, Acceptance Criteria\n   - Priority: medium\n   - Tags: feature\n\n3. **Research Task**\n   - Title: \"Research ...\"\n   - Description template: Goal, Questions, Success Criteria\n   - Priority: medium\n   - Tags: research\n\n4. **Quick Fix**\n   - Minimal template for small tasks\n   - Priority: low\n\n**Quick Actions:**\n- \"Research [topic]\" \u2192 creates research task\n- \"Fix bug in [component]\" \u2192 creates bug task\n- \"Deploy [project]\" \u2192 creates deployment checklist\n\n**Acceptance Criteria:**\n- [ ] 4+ templates available\n- [ ] Can select template when creating task\n- [ ] Templates pre-fill fields\n- [ ] Can customize/create own templates\n- [ ] Quick actions work from command palette\n- [ ] Templates saved in config",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:14:00Z"
+    },
+    {
+      "id": "TICK-015",
+      "title": "Multi-agent task delegation UI",
+      "description": "**Problem:**\nMulti-agent system exists but no UI to see agent status, delegate tasks, or monitor workload.\n\n**Solution:**\nVisual agent roster showing all agents (email, architect, coder, etc.), their current status, workload, and ability to manually delegate tasks.\n\n**Features:**\n- Agent cards showing: name, role, status (idle/busy), current task\n- Delegate task UI: select agent + task\n- Agent workload visualization (tasks in progress)\n- Agent performance metrics (tasks completed, avg time)\n- Manual override (force-assign task to specific agent)\n\n**UI:**\n- Grid of agent cards\n- Status indicators (\ud83d\udfe2 idle, \ud83d\udfe1 busy, \ud83d\udd34 error)\n- Click to see agent details/history\n- Drag-and-drop task to agent\n\n**Acceptance Criteria:**\n- [ ] Shows all configured agents\n- [ ] Real-time status updates\n- [ ] Can manually delegate tasks\n- [ ] Shows agent workload\n- [ ] Performance metrics displayed\n- [ ] Works with existing agent system",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-016",
+      "title": "Real-time collaboration cursors",
+      "description": "**Problem:**\nWhen multiple agents/users edit simultaneously, changes can conflict. No awareness of who's working on what.\n\n**Solution:**\nReal-time collaboration with presence cursors showing where others are working.\n\n**Features:**\n- Presence indicators (who's online)\n- Live cursors (see where others are typing/editing)\n- Conflict prevention (lock editing when someone else has it open)\n- Activity indicators (who's viewing which task)\n- Collaborative editing (Operational Transform or CRDT)\n\n**UI:**\n- User avatars in top-right\n- Colored cursors with name labels\n- \"X is editing\" indicator on locked tasks\n\n**Acceptance Criteria:**\n- [ ] Shows who's online\n- [ ] Presence cursors work\n- [ ] Prevents edit conflicts\n- [ ] Real-time updates (WebSocket)\n- [ ] Works with agent edits\n- [ ] Graceful handling of disconnects",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "low",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-017",
+      "title": "Custom views & saved filters",
+      "description": "**Problem:**\nEveryone sees the same task board. Can't save personal views like \"My work\", \"Urgent only\", or \"Grapevine tasks\".\n\n**Solution:**\nCustom views with saved filters, shareable view URLs, and pin favorite views.\n\n**View Types:**\n- My work (assigned to me)\n- Project-specific (only Grapevine, only Optrader)\n- Priority-based (high priority only)\n- Status-based (only in-progress + todo)\n- Custom combinations\n\n**Features:**\n- Save view with name\n- Pin favorites to top nav\n- Share view URL (e.g., mc.ctx.gg/view/my-urgent)\n- Edit/delete saved views\n- Default view per user\n\n**Acceptance Criteria:**\n- [ ] Can create custom view\n- [ ] Filters persist when saved\n- [ ] Shareable view URLs work\n- [ ] Pin favorites to nav\n- [ ] Edit/delete views\n- [ ] Performance good with many views",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-018",
+      "title": "Analytics dashboard",
+      "description": "**Problem:**\nNo insights into productivity, completion rates, or trends. Can't measure what's working.\n\n**Solution:**\nAnalytics dashboard with completion rates, velocity trends, time-to-complete, agent productivity.\n\n**Metrics:**\n- Completion rate (% of tasks done)\n- Velocity (story points per week)\n- Time-to-complete (by priority)\n- Agent productivity (tasks completed per agent)\n- Burn rate (task creation vs completion)\n- Bottleneck detection (what's blocking progress)\n\n**Visualizations:**\n- Line charts (velocity over time)\n- Bar charts (completion by project)\n- Heatmaps (activity by day/hour)\n- Funnel (backlog \u2192 groomed \u2192 done)\n\n**Acceptance Criteria:**\n- [ ] Dashboard shows key metrics\n- [ ] Charts visualize trends\n- [ ] Can filter by date range/project\n- [ ] Export data as CSV\n- [ ] Updates daily\n- [ ] Mobile responsive",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "low",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-019",
+      "title": "Task comments & discussion threads",
+      "description": "**Problem:**\nNo way to discuss tasks. Questions and updates happen in WhatsApp/email, losing context.\n\n**Solution:**\nComment threads on tasks with @mentions, notifications, and conversation history.\n\n**Features:**\n- Add comments to any task\n- @mention users/agents for notifications\n- Thread replies (nest conversations)\n- Rich text (bold, links, code blocks)\n- Attach files/images\n- Edit/delete own comments\n\n**Notifications:**\n- Real-time (for @mentions)\n- Summary (daily digest of activity)\n- Per-task subscribe/unsubscribe\n\n**Acceptance Criteria:**\n- [ ] Can add comments to tasks\n- [ ] @mentions notify users/agents\n- [ ] Thread replies work\n- [ ] Markdown formatting supported\n- [ ] Real-time updates (WebSocket or polling)\n- [ ] Mobile responsive",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-020",
+      "title": "Time tracking per task",
+      "description": "**Problem:**\nNo time tracking. Can't measure actual vs estimated effort or bill clients for work.\n\n**Solution:**\nTime tracking per task with start/stop timers, manual time entry, and billing integration.\n\n**Features:**\n- Start/stop timer on tasks\n- Manual time entry (for retroactive logging)\n- Show actual vs estimated time\n- Time logs with notes\n- Export timesheets (CSV, JSON)\n- Client billing rates (optional)\n\n**UI:**\n- Timer in task modal\n- Time log history\n- Total time summary\n- Billing calculations (hours \u00d7 rate)\n\n**Acceptance Criteria:**\n- [ ] Can start/stop timer\n- [ ] Manual time entry works\n- [ ] Shows actual vs estimated\n- [ ] Time logs retained\n- [ ] Export timesheet\n- [ ] Billing calculation (if rates set)",
+      "project": "Mission Control",
+      "status": "groomed",
+      "priority": "low",
+      "createdAt": "2026-02-03T01:54:00Z",
+      "updatedAt": "2026-02-03T12:15:00Z"
+    },
+    {
+      "id": "TICK-021",
+      "title": "Multi-Agent Coding System (Architect \u2192 Coder \u2192 Reviewer \u2192 Tester \u2192 UX)",
+      "description": "Implement coordinated multi-agent pipeline for high-quality code at lower cost. Specialized agents: Architect (Sonnet), Coder (Opus), Reviewer (Sonnet), Tester (Sonnet), UX Designer (Sonnet). Expected 40-60% cost reduction.",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "high",
+      "createdAt": "2026-02-03T02:05:00Z",
+      "updatedAt": "2026-02-03T02:10:00Z"
+    },
+    {
+      "id": "TICK-022",
+      "title": "Automated Task Enrichment & Grooming System",
+      "description": "Build AI-powered system that transforms rough task ideas into fully-groomed stories. Multi-agent pipeline: Analysis \u2192 Research \u2192 Architect \u2192 UX \u2192 Risk \u2192 Grooming. Outputs detailed description, research findings, architecture assessment, risk analysis, acceptance criteria, and GO/CAUTION/NO-GO recommendation. Target: <2 min processing, <$0.10 per enrichment.",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "high",
+      "createdAt": "2026-02-03T02:17:00Z",
+      "updatedAt": "2026-02-03T07:35:00Z"
+    },
+    {
+      "id": "TICK-023",
+      "title": "Improve Optrader homepage design",
+      "description": "**Problem:**\nCurrent Optrader homepage (www.optrader.com.au) needs UX improvements to better showcase the TCG marketplace and improve conversion.\n\n**Research Needed:**\n1. Analyze competitor sites (TCGPlayer, CardMarket, eBay TCG)\n2. Review current homepage analytics (bounce rate, time on page)\n3. User testing feedback (if available)\n4. Mobile experience audit\n\n**Potential Improvements:**\n- **Hero section:** Clearer value prop, prominent CTA\n- **Featured cards:** Showcase trending/new TCG products\n- **Search:** Make search more prominent\n- **Trust signals:** Security badges, seller ratings, testimonials\n- **Categories:** Easy navigation to Pokemon, One Piece, MTG, etc.\n- **Performance:** Image optimization, lazy loading\n\n**Design Considerations:**\n- Mobile-first approach (most TCG buyers are mobile)\n- Fast load times (competitive with eBay)\n- Clear call-to-actions (Browse, Search, Sell)\n- Professional but approachable (trust + accessibility)\n\n**Acceptance Criteria:**\n- [ ] Competitor analysis document created\n- [ ] Current homepage issues documented\n- [ ] Design mockups for 3-5 improvements\n- [ ] Mobile and desktop versions\n- [ ] Performance budget defined\n- [ ] A/B test plan for rollout\n- [ ] Implementation estimate (story points)",
+      "project": "Optrader",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T08:33:00Z",
+      "updatedAt": "2026-02-03T12:13:00Z"
+    },
+    {
+      "id": "TICK-024",
+      "title": "Add swim lanes to Mission Control",
+      "description": "Implement swim lane workflow: Backlog \u2192 Groomed \u2192 Todo \u2192 In Progress \u2192 Done. Replace current 4-column board with 5-column swim lane system.",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "high",
+      "createdAt": "2026-02-03T09:16:00Z",
+      "updatedAt": "2026-02-03T12:08:00Z"
+    },
+    {
+      "id": "TICK-025",
+      "title": "Support markdown in Mission Control",
+      "description": "**Problem:**\nTask descriptions are plain text, making it hard to format technical content, add links, code blocks, or structure complex descriptions.\n\n**Solution:**\nAdd markdown rendering using a library like marked.js or markdown-it. Render markdown in task modals and cards while preserving editing as plain markdown.\n\n**Implementation Complete:**\n✅ Markdown parser (marked.js v11.1.1) via CDN\n✅ XSS protection (DOMPurify v3.0.8)\n✅ Modal description renders markdown\n✅ Styled for dark theme\n✅ Links clickable, code blocks highlighted\n✅ All tickets display correctly\n\n**Supported Markdown:**\n- ✅ Headers (# ## ### ####)\n- ✅ Bold, italic, strikethrough\n- ✅ Links\n- ✅ Code blocks and inline code\n- ✅ Lists (ordered and unordered)\n- ✅ Blockquotes\n- ✅ Tables\n- ✅ Checkboxes for task lists\n- ✅ Horizontal rules\n\n**Security:**\n✅ DOMPurify sanitizes HTML\n✅ Only safe HTML tags allowed\n✅ Dangerous attributes stripped\n\n**Files Modified:**\n- `tickets-board.html` - Added marked.js + DOMPurify CDN links\n- `tickets-board.html` - Added renderMarkdown() function\n- `tickets-board.html` - Added markdown CSS styles\n- `tickets-board.html` - Updated modal to use innerHTML + renderMarkdown\n\n**Acceptance Criteria:**\n- [x] Markdown renders in task modal\n- [x] Code blocks have syntax highlighting\n- [x] Links are clickable\n- [x] XSS protection works\n- [x] Performance good with long descriptions\n- [x] Mobile rendering works\n- [x] Existing plain text tickets still display correctly",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "medium",
+      "createdAt": "2026-02-03T12:15:00Z",
+      "updatedAt": "2026-02-04T04:48:00Z"
+    },
+    {
+      "id": "TICK-026",
+      "title": "Create job match when user interacts with job",
+      "description": "**Problem:**\nCurrently, when a user views, likes, or applies to a job, no job_match record is created. This means:\n- Can't track which jobs users have seen\n- Can't measure match quality or relevance\n- Missing data for recommendation algorithm\n- No analytics on user engagement patterns\n\n**Solution:**\nAutomatically create job_match records in Supabase when users interact with jobs. Track interaction type, timestamp, and match score.\n\n**Interaction Types:**\n1. **View** - User opens job details\n2. **Like/Save** - User saves job for later\n3. **Apply** - User submits application\n4. **Dismiss/Skip** - User swipes left or dismisses\n5. **Share** - User shares job with someone\n\n**Database Schema:**\n```sql\ntable: job_matches {\n  id: uuid (primary key)\n  user_id: uuid (foreign key -> users)\n  job_id: uuid (foreign key -> jobs)\n  interaction_type: enum (view, like, apply, dismiss, share)\n  match_score: float (0-1, calculated from user profile vs job)\n  created_at: timestamp\n  updated_at: timestamp\n}\n```\n\n**Technical Implementation:**\n1. **Frontend (React Native App):**\n   - Hook into job interaction events\n   - Call Supabase function to create match record\n   - Handle offline mode (queue interactions, sync later)\n\n2. **Backend (Supabase Edge Function):**\n   - Calculate match score based on:\n     - Location proximity\n     - Skill match\n     - Experience level match\n     - Industry/category match\n   - Insert/update job_match record\n   - Update user activity timestamp\n\n3. **Match Score Algorithm:**\n   ```\n   match_score = weighted_average([\n     location_match (30%),\n     skills_match (25%),\n     experience_match (20%),\n     industry_match (15%),\n     salary_match (10%)\n   ])\n   ```\n\n**Key Files:**\n- `app/src/hooks/useJobInteraction.ts` (new hook)\n- `app/src/screens/JobDetailsScreen.tsx` (add hook)\n- `app/src/screens/SwipeJobsScreen.tsx` (add hook)\n- `supabase/functions/create-job-match/index.ts` (new edge function)\n- `supabase/migrations/XXX_add_job_matches_table.sql` (new migration)\n\n**Acceptance Criteria:**\n- [ ] job_matches table created in Supabase\n- [ ] Edge function creates match on job view\n- [ ] Edge function creates match on job like/save\n- [ ] Edge function creates match on job apply\n- [ ] Match score calculated correctly\n- [ ] Works offline (queues interactions)\n- [ ] No duplicate matches for same user+job+interaction\n- [ ] Performance: <200ms to create match\n- [ ] Analytics dashboard shows match data\n- [ ] Tested on iOS and Android",
+      "project": "Grapevine",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-03T20:31:00Z",
+      "updatedAt": "2026-02-04T04:08:00Z"
+    },
+    {
+      "id": "TICK-027",
+      "title": "Make Mission Control swim lanes mobile-friendly",
+      "description": "**Problem:**\nOn mobile devices, the Activity sidebar covers the task swim lanes, making tasks impossible to interact with.\n\n**Solution:**\nImplement responsive CSS with mobile-first design:\n- Hide Activity sidebar on screens <768px\n- Make board area full width on mobile\n- Enable horizontal scrolling for swim lanes\n- Adjust padding and font sizes for mobile\n- Make modal dialogs mobile-friendly\n\n**Technical Changes:**\n- Added `@media (max-width: 768px)` query\n- Grid layout: 2 columns \u2192 1 column on mobile\n- Activity sidebar: `display: none` on mobile\n- Board columns: 300px \u2192 280px on mobile\n- Touch-friendly scrolling: `-webkit-overflow-scrolling: touch`\n- Modal: 700px \u2192 95% width on mobile\n\n**Acceptance Criteria:**\n- [x] Activity sidebar hidden on mobile\n- [x] Tasks visible and clickable on mobile\n- [x] Horizontal scroll works for swim lanes\n- [x] Modal dialogs fit mobile screen\n- [x] Touch scrolling smooth\n- [x] All 5 swim lanes accessible\n\n**Status:** \u2705 Fixed and deployed",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "high",
+      "createdAt": "2026-02-03T20:34:00Z",
+      "updatedAt": "2026-02-03T20:36:00Z"
+    },
+    {
+      "id": "TICK-028",
+      "title": "Fix hourly rate display in activity application view",
+      "description": "**Problem:**\nIn the activity application view, hourly rate labels display as 'HOURLY' in all caps, which looks unpolished and inconsistent with the rest of the UI.\n\n**Solution:**\nUse i18n translation to format it properly as 'Hourly', 'Per Hour', or '/hr' depending on context and locale.\n\n**Technical Details:**\n- **File:** `app/src/screens/ActivityApplicationView.tsx` (or similar)\n- **Current code:** Likely hardcoded as `'HOURLY'` or `job.payType`\n- **Fix:** Use i18n translation key\n\n**Proposed i18n keys:**\n```json\n{\n  \"job.payType.hourly\": \"Hourly\",\n  \"job.payType.hourlyRate\": \"Per Hour\",\n  \"job.payType.hourlyShort\": \"/hr\"\n}\n```\n\n**Options:**\n1. **'Hourly'** - Simple, clean (recommended)\n2. **'Per Hour'** - More explicit\n3. **'$XX/hr'** - Compact format\n\n**Design Considerations:**\n- Sentence case for consistency\n- Consider mobile space constraints\n- Match salary/wage display formatting elsewhere in app\n\n**Acceptance Criteria:**\n- [ ] Hourly rate label uses i18n translation\n- [ ] Displays as 'Hourly' (or agreed format)\n- [ ] Consistent with other pay type labels (salary, contract)\n- [ ] Works in all supported locales\n- [ ] No visual regression in layout\n- [ ] Tested on iOS and Android",
+      "project": "Grapevine",
+      "status": "groomed",
+      "priority": "low",
+      "createdAt": "2026-02-03T20:36:00Z",
+      "updatedAt": "2026-02-04T04:08:00Z"
+    },
+    {
+      "id": "TICK-029",
+      "title": "Match slider details mode styling to activity details view",
+      "description": "**Problem:**\nThe slider details mode (job swiping screen) and the activity details view (applied jobs screen) show the same job information but with inconsistent styling, layout, and components. This creates a confusing UX where the same content looks different depending on how you access it.\n\n**Solution:**\nUnify the styling, layout, and components so both views use the same design system. Extract shared components for reusability.\n\n**Current Inconsistencies:**\n1. **Typography:** Different font sizes, weights, colors\n2. **Spacing:** Different padding/margins\n3. **Card layout:** Different section ordering (title/company/location)\n4. **Icons:** Different icon sets or sizes\n5. **Colors:** Different text/background colors\n6. **Action buttons:** Different button styles\n7. **Business logo:** Different sizes or shapes\n\n**Technical Approach:**\n1. **Audit both views:**\n   - `app/src/screens/SwipeJobsScreen.tsx` (slider details)\n   - `app/src/screens/ActivityApplicationView.tsx` (activity details)\n   - Document all differences\n\n2. **Create shared components:**\n   - `JobDetailsCard.tsx` - Main job info container\n   - `JobHeader.tsx` - Title, company, location\n   - `JobMetadata.tsx` - Pay, hours, start date\n   - `JobDescription.tsx` - Full description text\n   - `BusinessInfo.tsx` - Business logo and details\n\n3. **Unify styles:**\n   - Use shared theme constants from `app/src/theme/`\n   - Consistent spacing tokens (8px, 16px, 24px grid)\n   - Consistent typography scale\n   - Consistent color palette\n\n4. **Update both screens:**\n   - Replace custom layouts with shared components\n   - Apply consistent padding/margins\n   - Align action button placement\n\n**Design Reference:**\nUse activity details view as the source of truth (assume it's more polished). Apply that design to slider details.\n\n**Acceptance Criteria:**\n- [ ] Both views use shared components\n- [ ] Typography matches (fonts, sizes, weights, colors)\n- [ ] Spacing matches (padding, margins)\n- [ ] Icons match (size, color, style)\n- [ ] Layout order matches\n- [ ] Business logo displays consistently\n- [ ] No visual regressions\n- [ ] Responsive on all screen sizes\n- [ ] Tested on iOS and Android\n- [ ] Design review approved",
+      "project": "Grapevine",
+      "status": "groomed",
+      "priority": "medium",
+      "createdAt": "2026-02-03T20:37:00Z",
+      "updatedAt": "2026-02-04T04:08:00Z"
+    },
+    {
+      "id": "TICK-030",
+      "title": "Fix Next button blocking address input on onboarding location screen",
+      "description": "**Problem:**\nOn the onboarding location screen, when users manually type an address, the Next button overlays and blocks the view of the input field. Users can't see what they're typing, causing frustration and errors.\n\n**Root Cause:**\nLikely a layout issue where:\n- Next button is position: absolute with bottom positioning\n- Keyboard appears and pushes content up\n- Input field scrolls behind the fixed button\n- No KeyboardAvoidingView or wrong behavior setting\n\n**Solution:**\nFix layout so Next button never overlaps the input field, even when keyboard is visible.\n\n**Technical Approaches:**\n\n**Option 1: KeyboardAvoidingView (Recommended)**\n```tsx\n<KeyboardAvoidingView\n  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}\n  style={{ flex: 1 }}\n>\n  <ScrollView>\n    <TextInput ... />\n  </ScrollView>\n  <Button>Next</Button>\n</KeyboardAvoidingView>\n```\n\n**Option 2: Move button above keyboard**\n- Listen to keyboard events\n- Adjust button position dynamically\n- Use `KeyboardAvoidingView` with behavior='position'\n\n**Option 3: Inline button**\n- Place Next button inside ScrollView (not fixed)\n- User scrolls down to see it\n- Less ideal for UX\n\n**Key Files:**\n- `app/src/screens/OnboardingLocationScreen.tsx`\n- Check for existing KeyboardAvoidingView usage\n- Review button positioning (absolute vs relative)\n\n**Platform Considerations:**\n- **iOS:** Keyboard behavior different from Android\n- **Android:** Test on different keyboard heights\n- **Tablets:** Larger screens may behave differently\n\n**Acceptance Criteria:**\n- [ ] Next button never overlaps address input\n- [ ] Input field fully visible when typing\n- [ ] Keyboard appears smoothly without layout jump\n- [ ] Works on iOS (all iPhone sizes)\n- [ ] Works on Android (various screen sizes)\n- [ ] Landscape mode works (if supported)\n- [ ] No regression on other onboarding screens\n- [ ] Tested with different keyboard types (default, email, etc.)\n- [ ] Button remains accessible/tappable at all times",
+      "project": "Grapevine",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-03T20:39:00Z",
+      "updatedAt": "2026-02-04T04:08:00Z"
+    },
+    {
+      "id": "TICK-031",
+      "title": "Add terms and conditions acceptance on welcome screen",
+      "description": "**Problem:**\nNo Terms & Conditions (T&C) or Privacy Policy acceptance during onboarding. This is a legal requirement for:\n- App store compliance (Apple App Store, Google Play)\n- GDPR compliance (for EU users)\n- Legal protection for Grapevine\n- User data collection consent\n\n**Solution:**\nAdd T&C and Privacy Policy acceptance UI on the welcome/first onboarding screen. Users must accept before proceeding.\n\n**Legal Requirements:**\n- **iOS App Store:** Must have accessible T&C and Privacy Policy\n- **Google Play:** Must disclose data collection and have Privacy Policy\n- **GDPR:** Explicit consent required for data processing\n- **CCPA:** California users need privacy disclosures\n\n**UI Design:**\n\n**Option 1: Checkbox (Recommended)**\n```\n☐ I agree to the Terms & Conditions and Privacy Policy\n   [Tappable links underlined]\n```\n\n**Option 2: Accept Button**\n```\nBy continuing, you agree to our Terms & Conditions and Privacy Policy.\n[Learn more] [Accept & Continue]\n```\n\n**Technical Implementation:**\n\n1. **Frontend (React Native):**\n   - Add checkbox or button to `WelcomeScreen.tsx` or `OnboardingScreen.tsx`\n   - Disable Next/Continue button until accepted\n   - Add tappable links to T&C and Privacy Policy\n   - Open links in in-app browser (expo-web-browser)\n\n2. **Backend (Supabase):**\n   - Add fields to `users` table:\n     ```sql\n     terms_accepted_at: timestamp\n     privacy_accepted_at: timestamp\n     terms_version: text (e.g., \"1.0\")\n     ```\n   - Record acceptance timestamp and version\n   - Track which version user accepted (for future updates)\n\n3. **Documents Needed:**\n   - **Terms & Conditions URL:** `https://grapevine.com/terms` (or create)\n   - **Privacy Policy URL:** `https://grapevine.com/privacy` (or create)\n   - If these don't exist yet, create placeholder pages\n\n4. **Existing User Migration:**\n   - Show T&C acceptance modal on first app open after update\n   - Require acceptance before using app\n   - Backfill `terms_accepted_at` for all existing users\n\n**Key Files:**\n- `app/src/screens/WelcomeScreen.tsx` (add checkbox/button)\n- `app/src/screens/OnboardingScreen.tsx` (or wherever onboarding starts)\n- `app/src/components/TermsAcceptance.tsx` (new reusable component)\n- `supabase/migrations/XXX_add_terms_acceptance.sql` (new migration)\n\n**Copy (example):**\n```\nBy continuing, you agree to Grapevine's Terms of Service and Privacy Policy.\n```\n\nOr:\n\n```\n☐ I have read and agree to the [Terms & Conditions] and [Privacy Policy]\n```\n\n**Acceptance Criteria:**\n- [ ] T&C acceptance UI added to welcome/onboarding screen\n- [ ] Cannot proceed without accepting\n- [ ] Links to T&C and Privacy Policy work\n- [ ] Opens in in-app browser (not external)\n- [ ] Acceptance timestamp stored in database\n- [ ] Version tracking implemented\n- [ ] Existing users see acceptance prompt on update\n- [ ] Works on iOS and Android\n- [ ] Meets App Store guidelines\n- [ ] Legal review approved (if needed)\n- [ ] Analytics track acceptance rate",
+      "project": "Grapevine",
+      "status": "groomed",
+      "priority": "high",
+      "createdAt": "2026-02-03T20:40:00Z",
+      "updatedAt": "2026-02-04T04:08:00Z"
+    },
+    {
+      "id": "TICK-032",
+      "title": "Add WebSocket live updates to Mission Control",
+      "description": "**Problem:**\nMission Control requires manual page refresh to see ticket updates. When multiple users or AI agents work simultaneously, changes aren't visible in real-time, leading to confusion and potential conflicts.\n\n**Solution:**\nImplement WebSocket connection for real-time bidirectional communication. Broadcast ticket changes (create/update/move/delete) to all connected clients instantly.\n\n**Implementation Complete:**\n✅ WebSocket server (ws library) running on port 18791\n✅ File watcher on tickets.json broadcasts updates\n✅ Frontend WebSocket client with auto-reconnect\n✅ Connection status indicator (🟢 Live / 🔴 Offline)\n✅ Real-time ticket updates on file change\n✅ Ping/pong heartbeat (30s interval)\n✅ Graceful reconnection (3s delay)\n\n**Technical Details:**\n- **Backend:** Node.js + ws library\n- **Ports:** HTTP:18790, WebSocket:18791\n- **Broadcast:** All connected clients on tickets.json change\n- **Auto-reconnect:** 3-second timeout on disconnect\n- **Heartbeat:** Ping every 30s to keep connection alive\n\n**Files Modified:**\n- `scripts/tickets-server.js` - Added WebSocket server + file watcher\n- `tickets-board.html` - Added WebSocket client + connection UI\n\n**Acceptance Criteria:**\n- [x] WebSocket server runs alongside HTTP server\n- [x] Clients auto-connect on page load\n- [x] Connection status indicator shows online/offline\n- [x] Auto-reconnect works after disconnect\n- [x] File changes broadcast to all clients\n- [x] Heartbeat prevents connection timeout\n- [ ] Ticket drag-and-drop triggers real-time updates (future)\n- [ ] Works over cloudflared tunnel (mc.ctx.gg) (future)",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "high",
+      "createdAt": "2026-02-04T04:12:00Z",
+      "updatedAt": "2026-02-04T04:15:00Z"
+    },
+    {
+      "id": "TICK-033",
+      "title": "Order tickets by newest to oldest in swim lanes",
+      "description": "**Problem:**\nTickets in swim lanes are currently ordered by creation date oldest-first. This buries new tickets at the bottom, making them hard to find. Users have to scroll down to see the latest work.\n\n**Solution:**\nReverse the sort order so newest tickets appear at the top of each swim lane column. Most recent work should be immediately visible.\n\n**Implementation Complete:**\n✅ All swim lanes now sort by `createdAt` descending (newest first)\n✅ Applied to all 5 columns: Backlog, Groomed, Todo, In Progress, Done\n✅ Sort happens in renderTasks() after grouping\n✅ Works with real-time WebSocket updates\n\n**Technical Details:**\n- **File:** `tickets-board.html`\n- **Change:** Added sort step after grouping tickets by status\n- **Code:**\n```javascript\nObject.keys(groups).forEach(status => {\n  groups[status].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));\n});\n```\n\n**Before:**\n```\nGroomed:\n  TICK-001 (Feb 2) ← oldest at top\n  TICK-003 (Feb 3)\n  TICK-025 (Feb 3)\n```\n\n**After:**\n```\nGroomed:\n  TICK-033 (Feb 4) ← newest at top\n  TICK-032 (Feb 4)\n  TICK-025 (Feb 3)\n```\n\n**Acceptance Criteria:**\n- [x] All swim lanes show newest tickets at top\n- [x] Sort order persists after WebSocket updates\n- [x] Performance acceptable with 100+ tickets\n- [x] Mobile view works correctly\n- [x] No visual jump when tickets update\n- [x] Works with real-time WebSocket updates",
+      "project": "Mission Control",
+      "status": "done",
+      "priority": "medium",
+      "createdAt": "2026-02-04T04:41:00Z",
+      "updatedAt": "2026-02-04T04:51:00Z"
+    }
+  ],
+  "activity": [
+    {
+      "type": "created",
+      "user": "dabot",
+      "action": "created",
+      "target": "Fix image caching in Grapevine FollowedJobCard",
+      "timestamp": "2026-02-02T04:54:00Z"
+    },
+    {
+      "type": "created",
+      "user": "dabot",
+      "action": "created",
+      "target": "[Research] Mission Control Feature Design",
+      "timestamp": "2026-02-03T01:53:00Z"
+    },
+    {
+      "type": "created",
+      "user": "dabot",
+      "action": "created 18 feature proposals after research",
+      "target": "Mission Control roadmap",
+      "timestamp": "2026-02-03T01:54:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Multi-Agent Coding System",
+      "timestamp": "2026-02-03T02:10:00Z"
+    },
+    {
+      "type": "created",
+      "user": "dabot",
+      "action": "created",
+      "target": "Automated Task Enrichment & Grooming System",
+      "timestamp": "2026-02-03T02:17:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Automated Task Enrichment & Grooming System",
+      "timestamp": "2026-02-03T07:35:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Improve Optrader homepage design",
+      "timestamp": "2026-02-03T08:33:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Add swim lanes to Mission Control",
+      "timestamp": "2026-02-03T09:16:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Add swim lanes to Mission Control",
+      "timestamp": "2026-02-03T12:08:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Support markdown in Mission Control",
+      "timestamp": "2026-02-03T12:15:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Create job match when user interacts with job",
+      "timestamp": "2026-02-03T20:31:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Make Mission Control swim lanes mobile-friendly",
+      "timestamp": "2026-02-03T20:34:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Make Mission Control swim lanes mobile-friendly",
+      "timestamp": "2026-02-03T20:36:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Fix hourly rate display in activity application view",
+      "timestamp": "2026-02-03T20:36:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Match slider details mode styling to activity details view",
+      "timestamp": "2026-02-03T20:37:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Fix Next button blocking address input on onboarding location screen",
+      "timestamp": "2026-02-03T20:39:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Add terms and conditions acceptance on welcome screen",
+      "timestamp": "2026-02-03T20:40:00Z"
+    },
+    {
+      "type": "groomed",
+      "user": "dabot",
+      "action": "groomed 6 backlog tickets",
+      "target": "TICK-025, TICK-026, TICK-028, TICK-029, TICK-030, TICK-031",
+      "timestamp": "2026-02-04T04:08:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Add WebSocket live updates to Mission Control",
+      "timestamp": "2026-02-04T04:12:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Add WebSocket live updates to Mission Control",
+      "timestamp": "2026-02-04T04:15:00Z"
+    },
+    {
+      "type": "created",
+      "user": "Chris",
+      "action": "created",
+      "target": "Order tickets by newest to oldest in swim lanes",
+      "timestamp": "2026-02-04T04:41:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "Chris",
+      "action": "completed",
+      "target": "[Research] Mission Control Feature Design",
+      "timestamp": "2026-02-04T04:42:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Support markdown in Mission Control",
+      "timestamp": "2026-02-04T04:48:00Z"
+    },
+    {
+      "type": "completed",
+      "user": "dabot",
+      "action": "completed",
+      "target": "Order tickets by newest to oldest in swim lanes",
+      "timestamp": "2026-02-04T04:51:00Z"
+    }
+  ],
+  "nextId": 34
+}

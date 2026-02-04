@@ -1,0 +1,71 @@
+{
+  "projects": [
+    {
+      "id": "optrader",
+      "name": "Optrader",
+      "description": "TCG marketplace — dealer stock management, pricing, POS (planned), P2P trading",
+      "status": "active",
+      "stack": ["Next.js", "React", "Supabase", "Stripe", "Vercel"],
+      "links": {
+        "github": "https://github.com/optradercards/site",
+        "live": "https://optrader.com",
+        "vercel": "webcanvasai"
+      },
+      "repos": [
+        {
+          "name": "site",
+          "path": "/home/chris/projects/optrader/site",
+          "url": "https://github.com/optradercards/site"
+        }
+      ],
+      "lastActivity": "2026-02-02T05:30:00Z",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "grapevine",
+      "name": "Grapevine",
+      "description": "HR tool — businesses post jobs, seekers apply. Portal + mobile app for job matching with availability overlap.",
+      "status": "active",
+      "stack": ["React", "Expo", "React Native", "Supabase", "Vercel"],
+      "links": {
+        "github": "https://github.com/GrapevineNetwork",
+        "vercel": "webcanvasai",
+        "expo": "grapevinenetwork"
+      },
+      "repos": [
+        {
+          "name": "portal",
+          "path": "/home/chris/projects/grapevine/portal",
+          "url": "https://github.com/GrapevineNetwork/portal"
+        },
+        {
+          "name": "app",
+          "path": "/home/chris/projects/grapevine/app",
+          "url": "https://github.com/GrapevineNetwork/app"
+        }
+      ],
+      "lastActivity": "2026-02-02T06:15:00Z",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "1099w9",
+      "name": "1099w9",
+      "description": "1099 filing portal for businesses. Planned: IRS automation, TIN matching, W9 collection.",
+      "status": "planning",
+      "stack": ["React", "Next.js", "Supabase", "Vercel"],
+      "links": {
+        "github": "https://github.com/1099-w9",
+        "domain": "https://1099w9.com"
+      },
+      "repos": [
+        {
+          "name": "portal",
+          "path": "/home/chris/projects/1099w9/portal",
+          "url": "https://github.com/1099-w9/portal"
+        }
+      ],
+      "lastActivity": "2026-01-28T10:00:00Z",
+      "color": "#f59e0b"
+    }
+  ]
+}
