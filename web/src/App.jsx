@@ -15,7 +15,8 @@ function App() {
 
   // WebSocket connection for real-time updates
   useEffect(() => {
-    const ws = new WebSocket(`ws://${window.location.host}`)
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const ws = new WebSocket(`${wsProtocol}//${window.location.host}`)
     
     ws.onopen = () => {
       console.log('🔌 Connected to WebSocket')
