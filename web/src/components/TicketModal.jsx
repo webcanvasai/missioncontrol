@@ -10,12 +10,34 @@ marked.setOptions({
   mangle: false
 })
 
+function extractWikilinks(text) {
+  if (!text) return []
+  const wikilinkRegex = /\[\[([^\]]+)\]\]/g
+  const matches = []
+  let match
+  while ((match = wikilinkRegex.exec(text)) !== null) {
+    matches.push(match[1])
+  }
+  return matches
+}
+
 function renderMarkdown(text) {
   if (!text) return 'No description provided.'
-  const rawHtml = marked.parse(text)
+  
+  // Replace [[wikilinks]] with HTML links before parsing markdown
+  let processed = text.replace(/\[\[([^\]]+)\]\]/g, (match, linkText) => {
+    // Check if it's a ticket reference (TICK-XXX)
+    if (linkText.match(/^TICK-\d+$/)) {
+      return `<a href="#" class="wikilink wikilink-ticket" data-ticket="${linkText}">${linkText}</a>`
+    }
+    // Otherwise it's an Obsidian note
+    return `<a href="#" class="wikilink wikilink-note" data-note="${linkText}">${linkText}</a>`
+  })
+  
+  const rawHtml = marked.parse(processed)
   return DOMPurify.sanitize(rawHtml, {
     ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 's', 'code', 'pre', 'a', 'ul', 'ol', 'li', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr', 'input'],
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'type', 'checked', 'disabled']
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'type', 'checked', 'disabled', 'class', 'data-ticket', 'data-note']
   })
 }
 
@@ -38,6 +60,11 @@ export default function TicketModal({ ticket, onClose, allTickets = [] }) {
   
   const unresolvedBlockers = blockedBy.filter(t => t.status !== 'done')
   const isBlocked = unresolvedBlockers.length > 0
+  
+  // Extract wikilinks from description
+  const wikilinks = extractWikilinks(ticket.description)
+  const linkedTickets = wikilinks.filter(link => link.match(/^TICK-\d+$/))
+  const linkedNotes = wikilinks.filter(link => !link.match(/^TICK-\d+$/))
   
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -119,6 +146,31 @@ export default function TicketModal({ ticket, onClose, allTickets = [] }) {
               <div className="modal-tags">
                 {ticket.relatedDocs.map((doc) => (
                   <span key={doc} className="modal-tag doc">{doc}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {linkedNotes.length > 0 && (
+            <div className="modal-section">
+              <div className="modal-section-title">🔗 Linked Notes</div>
+              <div className="modal-description">
+                Found {linkedNotes.length} wikilink{linkedNotes.length !== 1 ? 's' : ''} to Obsidian notes in description:
+              </div>
+              <div className="modal-tags">
+                {linkedNotes.map((note) => (
+                  <span key={note} className="modal-tag wikilink-tag">{note}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {linkedTickets.length > 0 && (
+            <div className="modal-section">
+              <div className="modal-section-title">🎫 Linked Tickets</div>
+              <div className="modal-tags">
+                {linkedTickets.map((ticketId) => (
+                  <span key={ticketId} className="modal-tag dependency">{ticketId}</span>
                 ))}
               </div>
             </div>

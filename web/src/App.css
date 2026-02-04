@@ -1003,3 +1003,37 @@
   background: #27272a;
   color: #71717a;
 }
+
+/* Wikilinks */
+.wikilink {
+  background: rgba(147, 51, 234, 0.15);
+  color: #c084fc;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.15s;
+  border: 1px solid rgba(147, 51, 234, 0.3);
+}
+
+.wikilink:hover {
+  background: rgba(147, 51, 234, 0.25);
+  border-color: #c084fc;
+}
+
+.wikilink-ticket {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.wikilink-ticket:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: #60a5fa;
+}
+
+.modal-tag.wikilink-tag {
+  background: rgba(147, 51, 234, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(147, 51, 234, 0.3);
+}

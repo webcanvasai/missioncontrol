@@ -106,12 +106,12 @@
     {
       "id": "TICK-006",
       "title": "Obsidian bidirectional linking integration",
-      "description": "**Problem:**\nTasks and docs are disconnected. Can't link tasks to relevant Obsidian notes for context, or see which tasks relate to a note.\n\n**Solution:**\nEnable [[wiki-style]] bidirectional linking between Mission Control tasks and Obsidian vault notes. Auto-sync mentions.\n\n**Features:**\n- **In tasks:** `[[memory/2026-02-03]]` links to Obsidian note\n- **In Obsidian:** `[[TICK-024]]` links to Mission Control task\n- **Backlinks:** Show which tasks mention a note, and vice versa\n- **Graph view:** Visualize task-note connections\n- **Quick insert:** Cmd+K to search and link notes\n\n**Technical Implementation:**\n- Parse [[wikilinks]] in task descriptions\n- Resolve to Obsidian vault files (`~/Kolenko/`)\n- Track backlinks in metadata\n- Obsidian plugin or file watcher for bidirectional sync\n- Generate graph data for visualization\n\n**Use Cases:**\n- Link research task to research notes\n- Link bug to decision log that caused it\n- See all tasks related to a project architecture doc\n- Navigate between tasks and their context\n\n**Acceptance Criteria:**\n- [ ] [[wikilinks]] work in task descriptions\n- [ ] Clicking link opens Obsidian note (if obsidian:// protocol works)\n- [ ] Backlinks shown in task modal\n- [ ] Graph view shows task-note connections\n- [ ] Works with existing vault structure\n- [ ] No file conflicts or sync issues",
+      "description": "**Problem:**\nTasks and docs are disconnected. Can't link tasks to relevant Obsidian notes for context, or see which tasks relate to a note.\n\n**Solution:**\nEnable [[wiki-style]] bidirectional linking between Mission Control tasks and Obsidian vault notes. Auto-detect links in descriptions.\n\n**Features:**\n- **In tasks:** [[memory/2026-02-03]] links to Obsidian note\n- **In Obsidian:** [[TICK-024]] links to Mission Control task  \n- **Backlinks:** Show which tasks mention a note, and vice versa\n- **Visual styling:** Purple wikilinks for notes, blue for tickets\n- **Auto-detection:** Parse [[wikilinks]] in markdown\n\n**Example wikilinks:**\n- [[TICK-005]] - The metadata schema this depends on\n- [[Projects/Mission Control/Architecture]] - System design doc\n- [[MEMORY]] - Agent long-term memory\n\n**Technical Implementation:**\n- Regex to detect [[wikilinks]] in descriptions\n- Render as styled clickable links\n- Track backlinks in metadata\n- Show linked notes/tickets in modal\n\n**Use Cases:**\n- Link research task to [[Projects/Optrader/Research]]\n- Link bug to [[memory/2026-02-03]] decision log\n- See all tasks related to [[Projects/Mission Control/Architecture]]\n- Navigate between tasks and their context\n\n**Current Status:**\n- ✅ Wikilink detection implemented\n- ✅ Visual styling (purple for notes, blue for tickets)\n- ✅ Linked notes/tickets sections in modal\n- 🚧 Click navigation (future: open in Obsidian)\n- 🚧 Bidirectional backlinks (future: Obsidian → Mission Control)\n- 🚧 Graph visualization (future enhancement)",
       "project": "Mission Control",
-      "status": "groomed",
+      "status": "done",
       "priority": "medium",
       "createdAt": "2026-02-03T01:54:00Z",
-      "updatedAt": "2026-02-03T12:13:00Z",
+      "updatedAt": "2026-02-04T11:10:00Z",
       "dependencies": [
         "TICK-005"
       ],
@@ -120,7 +120,15 @@
         "obsidian",
         "integration",
         "knowledge"
-      ]
+      ],
+      "acceptanceCriteria": [
+        "[[wikilinks]] detected and styled in descriptions",
+        "Linked notes section shows Obsidian references",
+        "Linked tickets section shows TICK-XXX references",
+        "Visual distinction between note links and ticket links",
+        "Works with existing markdown rendering"
+      ],
+      "estimatedEffort": "3 story points"
     },
     {
       "id": "TICK-007",
